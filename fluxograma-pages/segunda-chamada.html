@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segunda Chamada — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 1040 440"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo: Segunda Chamada"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <rect x="8" y="8" width="1024" height="424" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+              <rect x="8" y="8" width="36" height="424" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text x="26" y="220.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 220.0)" font-size="13.5" font-weight="700" fill="#111827">Segunda Chamada</text>
+              <rect x="44" y="8" width="34" height="152" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="8" width="954" height="152" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="84.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 84.0)" font-size="13" font-weight="700" fill="#111827">Aluno(a)</text>
+              <rect x="44" y="160" width="34" height="272" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="160" width="954" height="272" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="296.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 296.0)" font-size="13" font-weight="700" fill="#111827">Coordenação do Curso</text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <line x1="215" y1="84" x2="302" y2="84" marker-end="url(#arrow)" />
+              <line x1="380" y1="122" x2="380" y2="200" marker-end="url(#arrow)" />
+              <line x1="458" y1="238" x2="555" y2="238" marker-end="url(#arrow)" />
+              <line x1="605" y1="238" x2="702" y2="238" marker-end="url(#arrow)" />
+              <line x1="580" y1="263" x2="580" y2="330" marker-end="url(#arrow)" />
+              <line x1="858" y1="238" x2="922" y2="238" marker-end="url(#arrow)" />
+              <line x1="658" y1="368" x2="732" y2="368" marker-end="url(#arrow)" />
+            </g>
+
+            <g id="branch-labels">
+              <rect x="634.0" y="214" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="652" y="225" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Sim</text>
+              <rect x="584.0" y="284" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="602" y="295" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Não</text>
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 ========================================================= -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Início do processo de Segunda Chamada">
+              <circle class="selection-ring" cx="195" cy="84" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="195" cy="84" r="20" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="solicitar_segunda_chamada" tabindex="0" role="button" aria-label="Etapa: Solicitar segunda chamada">
+              <rect class="selection-ring" x="297.0" y="41.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="302.0" y="46.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="380" y="76.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Solicitar segunda</text>
+              <text x="380" y="91.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">chamada</text>
+            </g>
+
+            <g class="bpmn-node" data-step="analisar_solicitacao" tabindex="0" role="button" aria-label="Etapa: Analisar a solicitação">
+              <rect class="selection-ring" x="297.0" y="195.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="302.0" y="200.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="380" y="230.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Analisar a</text>
+              <text x="380" y="245.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">solicitação</text>
+            </g>
+
+            <g class="bpmn-node" data-step="gateway_art138" tabindex="0" role="button" aria-label="Decisão: O impedimento se enquadra nos casos previstos no Art. 138?">
+              <polygon class="selection-ring" points="580,206 612,238 580,270 548,238" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <polygon class="node-shape" points="580,213 605,238 580,263 555,238" fill="#f7e872" stroke="#854d0e" stroke-width="1.7" filter="url(#bpmnShadow)" />
+              <text x="580" y="239" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="700" fill="#713f12">X</text>
+              <text x="580" y="175.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">O impedimento se</text>
+              <text x="580" y="189.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">enquadra nos casos</text>
+              <text x="580" y="203.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">previstos no Art. 138?</text>
+            </g>
+
+            <g class="bpmn-node" data-step="deferir_comunicar" tabindex="0" role="button" aria-label="Etapa: Deferir e comunicar ao professor">
+              <rect class="selection-ring" x="697.0" y="195.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="702.0" y="200.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="780" y="222.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Deferir e</text>
+              <text x="780" y="238.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">comunicar ao</text>
+              <text x="780" y="253.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">professor</text>
+            </g>
+
+            <g class="bpmn-node" data-step="indeferir_solicitacao" tabindex="0" role="button" aria-label="Etapa: Indeferir a solicitação">
+              <rect class="selection-ring" x="497.0" y="325.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="502.0" y="330.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="580" y="360.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Indeferir a</text>
+              <text x="580" y="375.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">solicitação</text>
+            </g>
+
+            <g class="bpmn-node" data-step="fim_deferido" tabindex="0" role="button" aria-label="Fim do processo (Deferido)">
+              <circle class="selection-ring" cx="942" cy="238" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="942" cy="238" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="fim_indeferido" tabindex="0" role="button" aria-label="Fim do processo (Indeferido)">
+              <circle class="selection-ring" cx="752" cy="368" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="752" cy="368" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STEPS_DATA = {
+      "inicio": {
+            "title": "Início do Processo — Impedimento Justificado em Avaliação",
+            "description": "O fluxo inicia quando o(a) estudante deixa de comparecer a uma avaliação presencial por motivo justificado previsto no art. 138 do Regulamento dos Cursos de Graduação (RCG/UFCA).",
+            "docs": [
+                  "Observância ao prazo regulamentar de até 3 (três) dias úteis após a realização da avaliação."
+            ]
+      },
+      "solicitar_segunda_chamada": {
+            "title": "Solicitar segunda chamada (Aluno(a))",
+            "description": "No prazo de até 3 dias úteis após a prova, o(a) estudante encaminha e-mail à Coordenação do Curso (com cópia ao(à) professor(a) da disciplina) anexando a documentação comprobatória do impedimento.",
+            "docs": [
+                  "Atestado médico (doença própria ou de familiar de 1º grau).",
+                  "Ou comprovante de serviço militar, atestado de óbito (luto), declaração de convocação judicial/policial/eleitoral ou comprovante de atividade autorizada pela Coordenação."
+            ]
+      },
+      "analisar_solicitacao": {
+            "title": "Analisar a solicitação (Coordenação do Curso)",
+            "description": "A Coordenação do Curso verifica a tempestividade do pedido (até 3 dias úteis), a autenticidade da documentação e o enquadramento da justificativa nas hipóteses do art. 138 do RCG/UFCA.",
+            "docs": [
+                  "Conferência do prazo de 3 dias úteis e da documentação comprobatória apresentada."
+            ]
+      },
+      "gateway_art138": {
+            "title": "Decisão: O impedimento se enquadra nos casos previstos no Art. 138?",
+            "description": "Verifica se o motivo alegado e comprovado está amparado pelo art. 138 do Regulamento dos Cursos de Graduação da UFCA.",
+            "docs": [
+                  "Art. 138 do Regulamento dos Cursos de Graduação da UFCA (RCG)."
+            ]
+      },
+      "deferir_comunicar": {
+            "title": "Deferir e comunicar ao professor (Coordenação do Curso)",
+            "description": "Estando o pedido em conformidade, a Coordenação autoriza a realização da avaliação em segunda chamada e comunica oficialmente o(a) professor(a) responsável pela disciplina para agendamento.",
+            "docs": [
+                  "Autorização formal da Coordenação enviada ao(à) docente e ao(à) discente por e-mail."
+            ]
+      },
+      "indeferir_solicitacao": {
+            "title": "Indeferir a solicitação (Coordenação do Curso)",
+            "description": "Caso o pedido seja intempestivo ou não se enquadre nas hipóteses previstas no art. 138, a Coordenação indefere a solicitação e comunica formalmente o(a) estudante por e-mail.",
+            "docs": [
+                  "E-mail formal de indeferimento fundamentado no art. 138 do RCG/UFCA."
+            ]
+      },
+      "fim_deferido": {
+            "title": "Fim do Processo — Segunda Chamada Autorizada",
+            "description": "O(A) professor(a) da disciplina foi notificado(a) para aplicar a avaliação de segunda chamada ao(à) estudante.",
+            "docs": [
+                  "Comunicação oficial de deferimento registrada."
+            ]
+      },
+      "fim_indeferido": {
+            "title": "Fim do Processo — Solicitação Indeferida",
+            "description": "O(A) estudante foi cientificado(a) do indeferimento, encerrando o fluxo administrativo.",
+            "docs": [
+                  "Registro de comunicação enviada ao(à) discente."
+            ]
+      }
+};
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    updateZoom(100);
+    selectStep("solicitar_segunda_chamada");
+  </script>
+</body>
+</html>

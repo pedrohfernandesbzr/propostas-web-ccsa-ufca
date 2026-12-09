@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trabalho de Conclusão de Curso (Matrícula) — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 1120 400"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo: Trabalho de Conclusão de Curso (Matrícula)"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <rect x="8" y="8" width="1104" height="384" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+              <rect x="8" y="8" width="36" height="384" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text x="26" y="200.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 200.0)" font-size="13.5" font-weight="700" fill="#111827">Trabalho de Conclusão de Curso — Matrícula</text>
+              <rect x="44" y="8" width="34" height="192" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="8" width="1034" height="192" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="104.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 104.0)" font-size="13" font-weight="700" fill="#111827">Aluno(a)</text>
+              <rect x="44" y="200" width="34" height="192" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="200" width="1034" height="192" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="296.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 296.0)" font-size="13" font-weight="700" fill="#111827">Coordenação do Curso</text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <line x1="155" y1="104" x2="192" y2="104" marker-end="url(#arrow)" />
+              <line x1="348" y1="104" x2="392" y2="104" marker-end="url(#arrow)" />
+              <line x1="548" y1="104" x2="592" y2="104" marker-end="url(#arrow)" />
+              <line x1="748" y1="104" x2="792" y2="104" marker-end="url(#arrow)" />
+              <line x1="870" y1="142" x2="870" y2="258" marker-end="url(#arrow)" />
+              <line x1="948" y1="296" x2="1012" y2="296" marker-end="url(#arrow)" />
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 ========================================================= -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Início do processo de Matrícula em TCC">
+              <circle class="selection-ring" cx="135" cy="104" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="135" cy="104" r="20" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="preencher_assinar_formulario" tabindex="0" role="button" aria-label="Etapa: Preencher e assinar o formulário de matrícula em TCC">
+              <rect class="selection-ring" x="187.0" y="61.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="192.0" y="66.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="270" y="88.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Preencher e assinar</text>
+              <text x="270" y="104.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">o formulário de</text>
+              <text x="270" y="119.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">matrícula em TCC</text>
+            </g>
+
+            <g class="bpmn-node" data-step="coletar_assinatura_orientador" tabindex="0" role="button" aria-label="Etapa: Coletar assinatura do(a) orientador(a)">
+              <rect class="selection-ring" x="387.0" y="61.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="392.0" y="66.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="470" y="96.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Coletar assinatura</text>
+              <text x="470" y="111.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">do(a) orientador(a)</text>
+            </g>
+
+            <g class="bpmn-node" data-step="coletar_assinatura_coordenador_tcc" tabindex="0" role="button" aria-label="Etapa: Coletar assinatura do(a) coordenador(a) de TCC">
+              <rect class="selection-ring" x="587.0" y="61.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="592.0" y="66.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="670" y="88.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Coletar assinatura</text>
+              <text x="670" y="104.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">do(a) coordenador</text>
+              <text x="670" y="119.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">(a) de TCC</text>
+            </g>
+
+            <g class="bpmn-node" data-step="enviar_formulario" tabindex="0" role="button" aria-label="Etapa: Enviar formulário para a Coordenação do Curso">
+              <rect class="selection-ring" x="787.0" y="61.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="792.0" y="66.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="870" y="88.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Enviar formulário</text>
+              <text x="870" y="104.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">para a Coordenação</text>
+              <text x="870" y="119.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">do Curso</text>
+            </g>
+
+            <g class="bpmn-node" data-step="efetivar_matricula" tabindex="0" role="button" aria-label="Etapa: Efetivar a matrícula">
+              <rect class="selection-ring" x="787.0" y="253.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="792.0" y="258.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="870" y="288.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Efetivar a</text>
+              <text x="870" y="303.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">matrícula</text>
+            </g>
+
+            <g class="bpmn-node" data-step="fim" tabindex="0" role="button" aria-label="Fim do processo de Matrícula em TCC">
+              <circle class="selection-ring" cx="1032" cy="296" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="1032" cy="296" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STEPS_DATA = {
+      "inicio": {
+            "title": "Início do Processo — Período de Matrícula em TCC",
+            "description": "O fluxo inicia no período estabelecido no Calendário Universitário quando o(a) estudante apto(a) deseja formalizar sua matrícula no componente curricular Trabalho de Conclusão de Curso (TCC).",
+            "docs": [
+                  "Integralização dos pré-requisitos exigidos pelo Projeto Pedagógico do Curso (PPC)."
+            ]
+      },
+      "preencher_assinar_formulario": {
+            "title": "Preencher e assinar o formulário de matrícula em TCC (Aluno(a))",
+            "description": "O(A) estudante realiza o download do formulário específico de matrícula em TCC disponibilizado no portal institucional da UFCA, preenche os dados do projeto/orientação e assina o documento.",
+            "docs": [
+                  "Formulário de Matrícula em TCC preenchido e assinado pelo(a) discente."
+            ]
+      },
+      "coletar_assinatura_orientador": {
+            "title": "Coletar assinatura do(a) orientador(a) (Aluno(a))",
+            "description": "O(A) estudante submete o formulário preenchido ao(à) professor(a)-orientador(a) para manifestação formal de aceite e assinatura.",
+            "docs": [
+                  "Assinatura de aceite do(a) professor(a)-orientador(a) no formulário."
+            ]
+      },
+      "coletar_assinatura_coordenador_tcc": {
+            "title": "Coletar assinatura do(a) coordenador(a) de TCC (Aluno(a))",
+            "description": "Com a assinatura do(a) orientador(a), o(a) discente encaminha o documento ao(à) Coordenador(a) de TCC para conferência dos requisitos e assinatura.",
+            "docs": [
+                  "Assinatura de homologação do(a) Coordenador(a) de TCC."
+            ]
+      },
+      "enviar_formulario": {
+            "title": "Enviar formulário para a Coordenação do Curso (Aluno(a))",
+            "description": "Reunidas todas as assinaturas obrigatórias (discente, orientador(a) e coordenador(a) de TCC), o(a) estudante envia o formulário digitalizado por e-mail institucional à Coordenação do Curso.",
+            "docs": [
+                  "Formulário completo com as três assinaturas encaminhado por e-mail à Coordenação."
+            ]
+      },
+      "efetivar_matricula": {
+            "title": "Efetivar a matrícula (Coordenação do Curso)",
+            "description": "A Coordenação do Curso confere a regularidade do formulário recebido e efetiva o lançamento da matrícula do(a) estudante no componente curricular de TCC no SIGAA.",
+            "docs": [
+                  "Registro de matrícula em Trabalho de Conclusão de Curso efetivado no SIGAA."
+            ]
+      },
+      "fim": {
+            "title": "Fim do Processo — Matrícula em TCC Efetivada",
+            "description": "O(A) discente encontra-se regularmente matriculado(a) no componente de TCC no SIGAA sob orientação formalizada.",
+            "docs": [
+                  "Atestado de matrícula atualizado no SIGAA."
+            ]
+      }
+};
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    updateZoom(100);
+    selectStep("preencher_assinar_formulario");
+  </script>
+</body>
+</html>

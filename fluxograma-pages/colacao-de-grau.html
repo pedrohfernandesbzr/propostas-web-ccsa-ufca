@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colação de Grau e Expedição de Diploma (1ª via) — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 920 460"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo: Colação de Grau e Expedição de Diploma (1ª via)"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <rect x="8" y="8" width="904" height="444" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+              <rect x="8" y="8" width="36" height="444" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text x="26" y="230.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 230.0)" font-size="13.5" font-weight="700" fill="#111827">Colação de Grau e Expedição de Diploma (1ª via)</text>
+              <rect x="44" y="8" width="34" height="148" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="8" width="834" height="148" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="82.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 82.0)" font-size="13" font-weight="700" fill="#111827">Aluno(a)</text>
+              <rect x="44" y="156" width="34" height="148" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="156" width="834" height="148" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="230.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 230.0)" font-size="13" font-weight="700" fill="#111827">Coordenação do Curso</text>
+              <rect x="44" y="304" width="34" height="148" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="304" width="834" height="148" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="55" y="378.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 55 378.0)" font-size="11.5" font-weight="700" fill="#111827">Divisão de Diplomas</text>
+              <text x="68" y="378.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 68 378.0)" font-size="11.5" font-weight="700" fill="#111827">(CCA/PROGRAD)</text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <line x1="255" y1="82" x2="372" y2="82" marker-end="url(#arrow)" />
+              <line x1="450" y1="120" x2="450" y2="192" marker-end="url(#arrow)" />
+              <line x1="450" y1="268" x2="450" y2="340" marker-end="url(#arrow)" />
+              <line x1="528" y1="378" x2="645" y2="378" marker-end="url(#arrow)" />
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 ========================================================= -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Início do processo de Colação de Grau e Expedição de Diploma">
+              <circle class="selection-ring" cx="235" cy="82" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="235" cy="82" r="20" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="solicitar_diploma" tabindex="0" role="button" aria-label="Etapa: Solicitar diploma e colação de grau">
+              <rect class="selection-ring" x="367.0" y="39.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="372.0" y="44.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="450" y="74.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Solicitar diploma e</text>
+              <text x="450" y="89.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">colação de grau</text>
+            </g>
+
+            <g class="bpmn-node" data-step="encaminhar_processo" tabindex="0" role="button" aria-label="Etapa: Encaminhar o processo">
+              <rect class="selection-ring" x="367.0" y="187.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="372.0" y="192.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="450" y="222.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Encaminhar o</text>
+              <text x="450" y="237.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">processo</text>
+            </g>
+
+            <g class="bpmn-node" data-step="registrar_expedir" tabindex="0" role="button" aria-label="Etapa: Registrar e expedir o diploma">
+              <rect class="selection-ring" x="367.0" y="335.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="372.0" y="340.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="450" y="362.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Registrar e</text>
+              <text x="450" y="378.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">expedir o</text>
+              <text x="450" y="393.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">diploma</text>
+            </g>
+
+            <g class="bpmn-node" data-step="fim" tabindex="0" role="button" aria-label="Fim do processo de Colação de Grau e Expedição de Diploma">
+              <circle class="selection-ring" cx="665" cy="378" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="665" cy="378" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STEPS_DATA = {
+      "inicio": {
+            "title": "Início do Processo — Integralização Curricular para Conclusão",
+            "description": "O processo inicia quando o(a) estudante integraliza todos os componentes curriculares e requisitos exigidos pelo PPC e RCG/UFCA para colação de grau e emissão da primeira via do diploma.",
+            "docs": [
+                  "Integralização total da carga horária obrigatória, optativa, estágio e atividades complementares."
+            ]
+      },
+      "solicitar_diploma": {
+            "title": "Solicitar diploma e colação de grau (Aluno(a))",
+            "description": "O(A) concluinte envia solicitação por e-mail institucional à Coordenação do Curso acompanhada do formulário específico e de toda a documentação civil e acadêmica obrigatória.",
+            "docs": [
+                  "Formulário de Solicitação de Diploma preenchido e assinado.",
+                  "Cópia de documento oficial de identificação com foto e cópia do CPF.",
+                  "Cópia da certidão de nascimento e/ou casamento.",
+                  "Prova de quitação com o serviço militar (para candidatos do sexo masculino) e comprovante de quitação eleitoral.",
+                  "Declaração de Nada Consta da Biblioteca e comprovante de depósito do TCC (caso tenha optado por desenvolvê-lo)."
+            ]
+      },
+      "encaminhar_processo": {
+            "title": "Encaminhar o processo (Coordenação do Curso)",
+            "description": "A Coordenação do Curso confere a integralização curricular e a documentação apresentada, realiza os procedimentos administrativos no SIPAC e encaminha o processo à Divisão de Diplomas (CCA/PROGRAD).",
+            "docs": [
+                  "Processo administrativo autuado no SIPAC com toda a documentação conferida pela Coordenação."
+            ]
+      },
+      "registrar_expedir": {
+            "title": "Registrar e expedir o diploma (Divisão de Diplomas — CCA/PROGRAD)",
+            "description": "Após a colação de grau, a Divisão de Diplomas realiza a conferência final, o registro e a expedição da primeira via do diploma no prazo regulamentar de até 60 dias (prorrogável por mais 30 dias em situações excepcionais).",
+            "docs": [
+                  "Ata de colação de grau, registro oficial e expedição da 1ª via do diploma de graduação."
+            ]
+      },
+      "fim": {
+            "title": "Fim do Processo — Diploma Registrado e Expedido",
+            "description": "O diploma de graduação (1ª via) encontra-se devidamente registrado e expedido pela CCA/PROGRAD, encerrando o fluxo.",
+            "docs": [
+                  "Diploma registrado e disponível para retirada/emissão digital."
+            ]
+      }
+};
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    updateZoom(100);
+    selectStep("solicitar_diploma");
+  </script>
+</body>
+</html>

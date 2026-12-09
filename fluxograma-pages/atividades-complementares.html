@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atividades Complementares — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 1120 440"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo: Atividades Complementares"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <rect x="8" y="8" width="1104" height="424" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+              <rect x="8" y="8" width="36" height="424" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text x="26" y="220.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 220.0)" font-size="13.5" font-weight="700" fill="#111827">Atividades Complementares</text>
+              <rect x="44" y="8" width="34" height="152" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="8" width="1034" height="152" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="84.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 84.0)" font-size="13" font-weight="700" fill="#111827">Aluno(a)</text>
+              <rect x="44" y="160" width="34" height="272" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="160" width="1034" height="272" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="296.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 296.0)" font-size="13" font-weight="700" fill="#111827">Coordenação do Curso</text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <line x1="175" y1="84" x2="242" y2="84" marker-end="url(#arrow)" />
+              <line x1="398" y1="84" x2="442" y2="84" marker-end="url(#arrow)" />
+              <polyline points="598,84 630,84 630,200" marker-end="url(#arrow)" />
+              <line x1="708" y1="238" x2="775" y2="238" marker-end="url(#arrow)" />
+              <line x1="825" y1="238" x2="892" y2="238" marker-end="url(#arrow)" />
+              <polyline points="800,263 800,368 892,368" marker-end="url(#arrow)" />
+              <line x1="1048" y1="238" x2="1076" y2="238" marker-end="url(#arrow)" />
+              <line x1="1048" y1="368" x2="1076" y2="368" marker-end="url(#arrow)" />
+            </g>
+
+            <g id="branch-labels">
+              <rect x="840.0" y="214" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="858" y="225" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Sim</text>
+              <rect x="807.0" y="304" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="825" y="315" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Não</text>
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 ========================================================= -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Início do processo de Atividades Complementares">
+              <circle class="selection-ring" cx="155" cy="84" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="155" cy="84" r="20" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="cadastrar_atividades" tabindex="0" role="button" aria-label="Etapa: Cadastrar atividades complementares no SIGAA">
+              <rect class="selection-ring" x="237.0" y="41.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="242.0" y="46.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="320" y="68.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Cadastrar atividades</text>
+              <text x="320" y="84.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">complementares</text>
+              <text x="320" y="99.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">no SIGAA</text>
+            </g>
+
+            <g class="bpmn-node" data-step="solicitar_analise" tabindex="0" role="button" aria-label="Etapa: Solicitar análise das atividades complementares">
+              <rect class="selection-ring" x="437.0" y="41.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="442.0" y="46.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="520" y="68.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Solicitar análise das</text>
+              <text x="520" y="84.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">atividades</text>
+              <text x="520" y="99.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">complementares</text>
+            </g>
+
+            <g class="bpmn-node" data-step="analisar_solicitacao" tabindex="0" role="button" aria-label="Etapa: Analisar a solicitação">
+              <rect class="selection-ring" x="547.0" y="195.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="552.0" y="200.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="630" y="230.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Analisar a</text>
+              <text x="630" y="245.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">solicitação</text>
+            </g>
+
+            <g class="bpmn-node" data-step="gateway_requisitos" tabindex="0" role="button" aria-label="Decisão: O pedido atende aos requisitos?">
+              <polygon class="selection-ring" points="800,206 832,238 800,270 768,238" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <polygon class="node-shape" points="800,213 825,238 800,263 775,238" fill="#f7e872" stroke="#854d0e" stroke-width="1.7" filter="url(#bpmnShadow)" />
+              <text x="800" y="239" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="700" fill="#713f12">X</text>
+              <text x="800" y="189.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">O pedido atende</text>
+              <text x="800" y="203.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">aos requisitos?</text>
+            </g>
+
+            <g class="bpmn-node" data-step="registrar_aproveitamento" tabindex="0" role="button" aria-label="Etapa: Registrar o aproveitamento">
+              <rect class="selection-ring" x="887.0" y="195.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="892.0" y="200.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="970" y="230.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Registrar o</text>
+              <text x="970" y="245.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">aproveitamento</text>
+            </g>
+
+            <g class="bpmn-node" data-step="indeferir_pedido" tabindex="0" role="button" aria-label="Etapa: Indeferir o pedido">
+              <rect class="selection-ring" x="887.0" y="325.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="892.0" y="330.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="970" y="360.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Indeferir o</text>
+              <text x="970" y="375.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">pedido</text>
+            </g>
+
+            <g class="bpmn-node" data-step="fim_deferido" tabindex="0" role="button" aria-label="Fim do processo (Deferido)">
+              <circle class="selection-ring" cx="1096" cy="238" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="1096" cy="238" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="fim_indeferido" tabindex="0" role="button" aria-label="Fim do processo (Indeferido)">
+              <circle class="selection-ring" cx="1096" cy="368" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="1096" cy="368" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STEPS_DATA = {
+      "inicio": {
+            "title": "Início do Processo — Integralização de Atividades Complementares",
+            "description": "O fluxo tem início quando o(a) estudante necessita integralizar a carga horária obrigatória de Atividades Complementares prevista no Projeto Pedagógico do Curso (PPC) para conclusão da graduação.",
+            "docs": [
+                  "Certificados e declarações comprobatórias das atividades extracurriculares realizadas ao longo do curso."
+            ]
+      },
+      "cadastrar_atividades": {
+            "title": "Cadastrar atividades complementares no SIGAA (Aluno(a))",
+            "description": "O(A) estudante acessa o SIGAA (Ensino > Registro de Atividades Autônomas > Cadastrar novo registro), seleciona o tipo de atividade autônoma, preenche a descrição e anexa o comprovante correspondente, repetindo o procedimento para cada certificado.",
+            "docs": [
+                  "Cadastro individual de cada atividade autônoma no SIGAA.",
+                  "Certificados ou declarações digitalizados anexados no sistema."
+            ]
+      },
+      "solicitar_analise": {
+            "title": "Solicitar análise das atividades complementares (Aluno(a))",
+            "description": "Após cadastrar os registros no SIGAA e somar a carga horária mínima exigida (ex.: 200h na matriz vigente ou 64h conforme matriz), o(a) estudante envia e-mail à Coordenação do Curso solicitando a análise e anexando todos os certificados cadastrados.",
+            "docs": [
+                  "E-mail de solicitação encaminhado à Coordenação do Curso.",
+                  "Conjunto completo dos certificados previamente cadastrados no SIGAA."
+            ]
+      },
+      "analisar_solicitacao": {
+            "title": "Analisar a solicitação (Coordenação do Curso)",
+            "description": "O(A) coordenador(a) ou comissão responsável pela avaliação das Atividades Complementares confere os certificados à luz do PPC e do RCG/UFCA, priorizando estudantes concluintes.",
+            "docs": [
+                  "Verificação da carga horária mínima exigida (64h ou 200h conforme matriz curricular).",
+                  "Comprovação de participação em no mínimo 2 (dois) grupos distintos de atividades.",
+                  "Respeito ao limite máximo de 70% da carga horária total em um único grupo."
+            ]
+      },
+      "gateway_requisitos": {
+            "title": "Decisão: O pedido atende aos requisitos?",
+            "description": "Verifica se a documentação comprobatória, a diversidade de grupos e a carga horária submetida atendem integralmente às regras estabelecidas no Projeto Pedagógico do Curso.",
+            "docs": [
+                  "Parecer da análise de conformidade com o PPC e o RCG/UFCA."
+            ]
+      },
+      "registrar_aproveitamento": {
+            "title": "Registrar o aproveitamento (Coordenação do Curso)",
+            "description": "Constatado o atendimento aos requisitos, a Coordenação valida e registra o aproveitamento das atividades diretamente no SIGAA, integralizando a carga horária no histórico do(a) estudante.",
+            "docs": [
+                  "Homologação e registro da carga horária no SIGAA."
+            ]
+      },
+      "indeferir_pedido": {
+            "title": "Indeferir o pedido (Coordenação do Curso)",
+            "description": "Caso as atividades ou documentos não atendam às normas, a Coordenação registra o indeferimento diretamente no SIGAA, inserindo a observação ou justificativa no mesmo local em que o certificado foi cadastrado.",
+            "docs": [
+                  "Parecer de indeferimento com justificativa registrada no SIGAA para ciência do(a) aluno(a)."
+            ]
+      },
+      "fim_deferido": {
+            "title": "Fim do Processo — Carga Horária Integralizada",
+            "description": "As atividades complementares foram validadas e computadas no histórico acadêmico do(a) estudante no SIGAA.",
+            "docs": [
+                  "Registro concluído no SIGAA."
+            ]
+      },
+      "fim_indeferido": {
+            "title": "Fim do Processo — Solicitação Indeferida",
+            "description": "O pedido foi indeferido com justificativa registrada no SIGAA para eventuais correções ou novas submissões pelo(a) discente.",
+            "docs": [
+                  "Observação de indeferimento disponível no módulo de Atividades Autônomas do SIGAA."
+            ]
+      }
+};
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    updateZoom(100);
+    selectStep("cadastrar_atividades");
+  </script>
+</body>
+</html>

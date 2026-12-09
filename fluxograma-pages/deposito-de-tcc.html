@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Depósito de Trabalho de Conclusão de Curso - TCC — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 1160 540"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo: Depósito de Trabalho de Conclusão de Curso - TCC"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <rect x="8" y="8" width="1144" height="524" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+              <rect x="8" y="8" width="36" height="524" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text x="26" y="270.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 270.0)" font-size="13.5" font-weight="700" fill="#111827">Depósito de Trabalho de Conclusão de Curso - TCC</text>
+              <rect x="44" y="8" width="34" height="135" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="8" width="1074" height="135" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="75.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 75.5)" font-size="13" font-weight="700" fill="#111827">Aluno(a)</text>
+              <rect x="44" y="143" width="34" height="130" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="143" width="1074" height="130" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="55" y="208.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 55 208.0)" font-size="11.5" font-weight="700" fill="#111827">Professor(a)</text>
+              <text x="68" y="208.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 68 208.0)" font-size="11.5" font-weight="700" fill="#111827">Orientador(a)</text>
+              <rect x="44" y="273" width="34" height="130" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="273" width="1074" height="130" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="338.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 338.0)" font-size="13" font-weight="700" fill="#111827">Coordenação do Curso</text>
+              <rect x="44" y="403" width="34" height="129" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="403" width="1074" height="129" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="55" y="467.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 55 467.5)" font-size="11.5" font-weight="700" fill="#111827">Sistema de</text>
+              <text x="68" y="467.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 68 467.5)" font-size="11.5" font-weight="700" fill="#111827">Bibliotecas (SIBI)</text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <line x1="165" y1="75" x2="222" y2="75" marker-end="url(#arrow)" />
+              <line x1="300" y1="113" x2="300" y2="170" marker-end="url(#arrow)" />
+              <polyline points="378,208 470,208 470,113" marker-end="url(#arrow)" />
+              <line x1="548" y1="75" x2="602" y2="75" marker-end="url(#arrow)" />
+              <line x1="680" y1="113" x2="680" y2="300" marker-end="url(#arrow)" />
+              <polyline points="758,338 850,338 850,430" marker-end="url(#arrow)" />
+              <polyline points="928,468 975,468 975,338 998,338" marker-end="url(#arrow)" />
+              <line x1="1045" y1="338" x2="1076" y2="338" marker-end="url(#arrow)" />
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 ========================================================= -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Início do processo de Depósito de TCC">
+              <circle class="selection-ring" cx="145" cy="75" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="145" cy="75" r="20" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="entregar_versao_final" tabindex="0" role="button" aria-label="Etapa: Realizar ajustes e entregar versão final do TCC">
+              <rect class="selection-ring" x="217.0" y="32.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="222.0" y="37.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="300" y="59.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Realizar ajustes e</text>
+              <text x="300" y="75.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">entregar versão</text>
+              <text x="300" y="90.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">final do TCC</text>
+            </g>
+
+            <g class="bpmn-node" data-step="validar_orientador" tabindex="0" role="button" aria-label="Etapa: Validar versão final e emitir termo de autorização">
+              <rect class="selection-ring" x="217.0" y="165.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="222.0" y="170.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="300" y="192.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Validar versão final</text>
+              <text x="300" y="208.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">e emitir termo</text>
+              <text x="300" y="223.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">de autorização</text>
+            </g>
+
+            <g class="bpmn-node" data-step="depositar_repositorio" tabindex="0" role="button" aria-label="Etapa: Submeter TCC no Repositório Institucional">
+              <rect class="selection-ring" x="387.0" y="32.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="392.0" y="37.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="470" y="59.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Submeter TCC</text>
+              <text x="470" y="75.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">no Repositório</text>
+              <text x="470" y="90.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Institucional</text>
+            </g>
+
+            <g class="bpmn-node" data-step="enviar_comprovantes" tabindex="0" role="button" aria-label="Etapa: Enviar documentação à Coordenação do Curso">
+              <rect class="selection-ring" x="597.0" y="32.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="602.0" y="37.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="680" y="59.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Enviar documentação</text>
+              <text x="680" y="75.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">à Coordenação</text>
+              <text x="680" y="90.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">do Curso</text>
+            </g>
+
+            <g class="bpmn-node" data-step="conferir_encaminhar" tabindex="0" role="button" aria-label="Etapa: Conferir documentos e encaminhar ao SIBI">
+              <rect class="selection-ring" x="597.0" y="295.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="602.0" y="300.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="680" y="322.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Conferir documentos</text>
+              <text x="680" y="338.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">e encaminhar</text>
+              <text x="680" y="353.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">ao SIBI</text>
+            </g>
+
+            <g class="bpmn-node" data-step="homologar_deposito" tabindex="0" role="button" aria-label="Etapa: Catalogar e homologar depósito no repositório">
+              <rect class="selection-ring" x="767.0" y="425.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="772.0" y="430.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="850" y="452.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Catalogar e</text>
+              <text x="850" y="468.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">homologar depósito</text>
+              <text x="850" y="483.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">no repositório</text>
+            </g>
+
+            <g class="bpmn-node" data-step="registrar_conclusao" tabindex="0" role="button" aria-label="Etapa: Registrar comprovante de depósito">
+              <rect class="selection-ring" x="949.0" y="295.0" width="146.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="954.0" y="300.0" width="136.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="1022" y="322.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Registrar</text>
+              <text x="1022" y="338.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">comprovante</text>
+              <text x="1022" y="353.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">de depósito</text>
+            </g>
+
+            <g class="bpmn-node" data-step="fim" tabindex="0" role="button" aria-label="Fim do processo de Depósito de TCC">
+              <circle class="selection-ring" cx="1096" cy="338" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="1096" cy="338" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STEPS_DATA = {
+      "inicio": {
+            "title": "Início do Processo — Aprovação na Defesa do TCC",
+            "description": "O fluxo inicia após a aprovação do(a) estudante pela banca examinadora de Trabalho de Conclusão de Curso (TCC), dentro do prazo regulamentar estabelecido no Calendário Universitário e nas normas do curso.",
+            "docs": [
+                  "Ata de defesa do Trabalho de Conclusão de Curso assinada pela banca examinadora."
+            ]
+      },
+      "entregar_versao_final": {
+            "title": "Realizar ajustes e entregar versão final do TCC (Aluno(a))",
+            "description": "O(A) discente incorpora as correções e recomendações solicitadas pela banca examinadora, adequa o trabalho às normas da ABNT e ao manual de normalização da UFCA (incluindo ficha catalográfica) e submete ao(à) orientador(a).",
+            "docs": [
+                  "Arquivo digital da versão definitiva do TCC em formato PDF.",
+                  "Ficha catalográfica gerada junto ao Sistema de Bibliotecas da UFCA (SIBI)."
+            ]
+      },
+      "validar_orientador": {
+            "title": "Validar versão final e emitir termo de autorização (Professor(a) Orientador(a))",
+            "description": "O(A) professor(a) orientador(a) revisa a versão final corrigida, atesta sua conformidade com as exigências da banca e das normas da UFCA e assina a declaração de revisão final e autorização para depósito.",
+            "docs": [
+                  "Declaração de versão final revisada assinada pelo(a) orientador(a).",
+                  "Termo de Autorização para Disponibilização no Repositório Institucional da UFCA."
+            ]
+      },
+      "depositar_repositorio": {
+            "title": "Submeter TCC no Repositório Institucional (Aluno(a))",
+            "description": "Com a autorização do(a) orientador(a), o(a) estudante realiza a submissão eletrônica da versão final do trabalho no Repositório Institucional da UFCA (RI/UFCA).",
+            "docs": [
+                  "Submissão eletrônica realizada no Repositório Institucional da UFCA.",
+                  "Comprovante de submissão gerado pelo sistema."
+            ]
+      },
+      "enviar_comprovantes": {
+            "title": "Enviar documentação à Coordenação do Curso (Aluno(a))",
+            "description": "O(A) estudante encaminha por e-mail institucional à Coordenação do Curso o comprovante de submissão e os termos assinados para conferência e instrução do processo.",
+            "docs": [
+                  "Termo de autorização assinado pelo(a) discente e pelo(a) orientador(a).",
+                  "Declaração de versão final e comprovante de submissão no repositório."
+            ]
+      },
+      "conferir_encaminhar": {
+            "title": "Conferir documentos e encaminhar ao SIBI (Coordenação do Curso)",
+            "description": "A Coordenação do Curso verifica a regularidade da ata de defesa e dos termos encaminhados e articula a validação junto ao Sistema de Bibliotecas da UFCA (SIBI).",
+            "docs": [
+                  "Checklist de conferência documental da Coordenação.",
+                  "Encaminhamento formal para catalogação e publicação."
+            ]
+      },
+      "homologar_deposito": {
+            "title": "Catalogar e homologar depósito no repositório (Sistema de Bibliotecas — SIBI)",
+            "description": "A equipe da Biblioteca da UFCA confere os metadados, a ficha catalográfica e o termo de autorização, homologando e publicando o TCC no Repositório Institucional.",
+            "docs": [
+                  "Comprovante definitivo de depósito institucional emitido pelo SIBI/UFCA."
+            ]
+      },
+      "registrar_conclusao": {
+            "title": "Registrar comprovante de depósito (Coordenação do Curso)",
+            "description": "A Coordenação registra o cumprimento do depósito do TCC no histórico/controle acadêmico do(a) estudante, requisito indispensável para a colação de grau e expedição do diploma.",
+            "docs": [
+                  "Comprovante de depósito anexado à pasta/processo de conclusão de curso do(a) discente."
+            ]
+      },
+      "fim": {
+            "title": "Fim do Processo — Depósito de TCC Concluído",
+            "description": "O Trabalho de Conclusão de Curso está publicado no Repositório Institucional da UFCA e o requisito acadêmico encontra-se devidamente registrado.",
+            "docs": [
+                  "Registro definitivo de depósito no Repositório Institucional da UFCA."
+            ]
+      }
+};
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    updateZoom(100);
+    selectStep("entregar_versao_final");
+  </script>
+</body>
+</html>

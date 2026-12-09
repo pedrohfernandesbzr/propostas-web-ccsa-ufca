@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flexibilização de Pré-Requisito (Quebra de Pré-Requisito) — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 1240 520"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo: Flexibilização de Pré-Requisito (Quebra de Pré-Requisito)"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <rect x="8" y="8" width="1224" height="504" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+              <rect x="8" y="8" width="36" height="504" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text x="26" y="260.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 26 260.0)" font-size="13.5" font-weight="700" fill="#111827">Flexibilização de Pré-Requisito (Quebra)</text>
+              <rect x="44" y="8" width="34" height="145" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="8" width="1154" height="145" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="80.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 80.5)" font-size="13" font-weight="700" fill="#111827">Aluno(a)</text>
+              <rect x="44" y="153" width="34" height="215" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="153" width="1154" height="215" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="61" y="260.5" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 61 260.5)" font-size="13" font-weight="700" fill="#111827">Coordenação do Curso</text>
+              <rect x="44" y="368" width="34" height="144" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="78" y="368" width="1154" height="144" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text x="55" y="440.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 55 440.0)" font-size="11.5" font-weight="700" fill="#111827">Comissão ou Colegiado</text>
+              <text x="68" y="440.0" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 68 440.0)" font-size="11.5" font-weight="700" fill="#111827">do Curso</text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <line x1="175" y1="80" x2="232" y2="80" marker-end="url(#arrow)" />
+              <line x1="310" y1="118" x2="310" y2="185" marker-end="url(#arrow)" />
+              <line x1="388" y1="223" x2="455" y2="223" marker-end="url(#arrow)" />
+              <line x1="505" y1="223" x2="572" y2="223" marker-end="url(#arrow)" />
+              <line x1="480" y1="248" x2="480" y2="286" marker-end="url(#arrow)" />
+              <line x1="558" y1="324" x2="586" y2="324" marker-end="url(#arrow)" />
+              <line x1="650" y1="261" x2="650" y2="402" marker-end="url(#arrow)" />
+              <line x1="728" y1="440" x2="835" y2="440" marker-end="url(#arrow)" />
+              <line x1="860" y1="415" x2="860" y2="261" marker-end="url(#arrow)" />
+              <polyline points="885,440 1060,440 1060,261" marker-end="url(#arrow)" />
+              <line x1="938" y1="223" x2="992" y2="223" marker-end="url(#arrow)" />
+              <line x1="1128" y1="223" x2="1166" y2="223" marker-end="url(#arrow)" />
+            </g>
+
+            <g id="branch-labels">
+              <rect x="520.0" y="199" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="538" y="210" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Sim</text>
+              <rect x="484.0" y="255" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="502" y="266" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Não</text>
+              <rect x="864.0" y="324" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="882" y="335" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Sim</text>
+              <rect x="952.0" y="416" width="36" height="20" rx="4" fill="#ffffff" stroke="#E2E5E9" stroke-width="1" filter="url(#bpmnShadow)" />
+              <text x="970" y="427" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="600" fill="#333333">Não</text>
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 ========================================================= -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Início do processo de Flexibilização de Pré-Requisito">
+              <circle class="selection-ring" cx="155" cy="80" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="155" cy="80" r="20" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="solicitar_quebra" tabindex="0" role="button" aria-label="Etapa: Solicitar matrícula com quebra de pré-requisito">
+              <rect class="selection-ring" x="227.0" y="37.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="232.0" y="42.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="310" y="64.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Solicitar matrícula</text>
+              <text x="310" y="80.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">com quebra de pré-</text>
+              <text x="310" y="95.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">requisito</text>
+            </g>
+
+            <g class="bpmn-node" data-step="analisar_art44" tabindex="0" role="button" aria-label="Etapa: Analisar atendimento aos critérios do art. 44">
+              <rect class="selection-ring" x="227.0" y="180.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="232.0" y="185.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="310" y="207.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Analisar atendimento</text>
+              <text x="310" y="223.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">aos critérios</text>
+              <text x="310" y="238.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">do art. 44</text>
+            </g>
+
+            <g class="bpmn-node" data-step="gateway_art44" tabindex="0" role="button" aria-label="Decisão: As condições do art. 44 são atendidas?">
+              <polygon class="selection-ring" points="480,191 512,223 480,255 448,223" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <polygon class="node-shape" points="480,198 505,223 480,248 455,223" fill="#f7e872" stroke="#854d0e" stroke-width="1.7" filter="url(#bpmnShadow)" />
+              <text x="480" y="224" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="700" fill="#713f12">X</text>
+              <text x="480" y="174.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">As condições do</text>
+              <text x="480" y="188.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">art. 44 são atendidas?</text>
+            </g>
+
+            <g class="bpmn-node" data-step="indeferir_solicitacao" tabindex="0" role="button" aria-label="Etapa: Indeferir a solicitação">
+              <rect class="selection-ring" x="397.0" y="281.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="402.0" y="286.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="480" y="316.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Indeferir a</text>
+              <text x="480" y="331.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">solicitação</text>
+            </g>
+
+            <g class="bpmn-node" data-step="encaminhar_colegiado" tabindex="0" role="button" aria-label="Etapa: Encaminhar para apreciação do colegiado ou comissão">
+              <rect class="selection-ring" x="567.0" y="180.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="572.0" y="185.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="650" y="207.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Encaminhar para</text>
+              <text x="650" y="223.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">apreciação do colegiado</text>
+              <text x="650" y="238.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">ou comissão</text>
+            </g>
+
+            <g class="bpmn-node" data-step="avaliar_decidir" tabindex="0" role="button" aria-label="Etapa: Avaliar e decidir sobre a flexibilização">
+              <rect class="selection-ring" x="567.0" y="397.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="572.0" y="402.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="650" y="424.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Avaliar e decidir</text>
+              <text x="650" y="440.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">sobre a</text>
+              <text x="650" y="455.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">flexibilização</text>
+            </g>
+
+            <g class="bpmn-node" data-step="gateway_colegiado" tabindex="0" role="button" aria-label="Decisão: O colegiado aprovou?">
+              <polygon class="selection-ring" points="860,408 892,440 860,472 828,440" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <polygon class="node-shape" points="860,415 885,440 860,465 835,440" fill="#f7e872" stroke="#854d0e" stroke-width="1.7" filter="url(#bpmnShadow)" />
+              <text x="860" y="441" text-anchor="middle" dominant-baseline="middle" font-size="14.5" font-weight="700" fill="#713f12">X</text>
+              <text x="860" y="479.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">O colegiado</text>
+              <text x="860" y="493.0" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="500" fill="#111827">aprovou?</text>
+            </g>
+
+            <g class="bpmn-node" data-step="efetivar_matricula" tabindex="0" role="button" aria-label="Etapa: Efetivar a matrícula do aluno">
+              <rect class="selection-ring" x="777.0" y="180.0" width="166.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="782.0" y="185.0" width="156.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="860" y="207.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Efetivar a</text>
+              <text x="860" y="223.0" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">matrícula do</text>
+              <text x="860" y="238.5" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">aluno</text>
+            </g>
+
+            <g class="bpmn-node" data-step="envio_email" tabindex="0" role="button" aria-label="Etapa: Envio de e-mail">
+              <rect class="selection-ring" x="987.0" y="180.0" width="146.0" height="86.0" rx="6" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="992.0" y="185.0" width="136.0" height="76.0" rx="4" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="1060" y="215.2" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">Envio de</text>
+              <text x="1060" y="230.8" text-anchor="middle" dominant-baseline="middle" font-size="12.2" font-weight="500" fill="#0f172a">e-mail</text>
+            </g>
+
+            <g class="bpmn-node" data-step="fim_indeferido_art44" tabindex="0" role="button" aria-label="Fim do processo (Indeferido por critérios do Art. 44)">
+              <circle class="selection-ring" cx="606" cy="324" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="606" cy="324" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+            <g class="bpmn-node" data-step="fim_final" tabindex="0" role="button" aria-label="Fim do processo de Flexibilização de Pré-Requisito">
+              <circle class="selection-ring" cx="1186" cy="223" r="26" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="1186" cy="223" r="20" fill="#f88383" stroke="#7f1d1d" stroke-width="2.4" filter="url(#bpmnShadow)" />
+            </g>
+
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STEPS_DATA = {
+      "inicio": {
+            "title": "Início do Processo — Necessidade de Quebra de Pré-Requisito",
+            "description": "O fluxo inicia quando o(a) estudante necessita matricular-se em componente curricular sem ter obtido aprovação prévia no respectivo pré-requisito, observando o período previsto no Calendário Universitário.",
+            "docs": [
+                  "Histórico acadêmico atualizado do(a) discente."
+            ]
+      },
+      "solicitar_quebra": {
+            "title": "Solicitar matrícula com quebra de pré-requisito (Aluno(a))",
+            "description": "O(A) estudante preenche o Formulário de Requerimento Geral disponível no site do curso e o encaminha por e-mail institucional à Coordenação do Curso.",
+            "docs": [
+                  "Formulário de Requerimento Geral devidamente preenchido, fundamentado e assinado."
+            ]
+      },
+      "analisar_art44": {
+            "title": "Analisar atendimento aos critérios do art. 44 (Coordenação do Curso)",
+            "description": "A Coordenação do Curso verifica o atendimento cumulativo aos requisitos estabelecidos no art. 44 do Regulamento dos Cursos de Graduação (RCG/UFCA).",
+            "docs": [
+                  "Integralização de no mínimo 50% da carga horária total do curso (exceto se for o único componente faltante para conclusão).",
+                  "Ter cursado o componente pré-requisito sem êxito, porém com assiduidade (frequência suficiente) e nota final igual ou superior a 3,0.",
+                  "Satisfação das demais condições de matrícula e limite de apenas 1 (um) componente curricular por período letivo."
+            ]
+      },
+      "gateway_art44": {
+            "title": "Decisão: As condições do art. 44 são atendidas?",
+            "description": "Verifica se o(a) estudante cumpre todas as exigências regulamentares preliminares do art. 44 do RCG/UFCA.",
+            "docs": [
+                  "Conferência documental e do histórico escolar realizada pela Coordenação."
+            ]
+      },
+      "indeferir_solicitacao": {
+            "title": "Indeferir a solicitação (Coordenação do Curso)",
+            "description": "Não sendo atendidos os critérios objetivos do art. 44, a Coordenação indefere liminarmente o pedido e comunica o(a) estudante por e-mail institucional.",
+            "docs": [
+                  "Comunicação formal de indeferimento enviada ao(à) discente por e-mail."
+            ]
+      },
+      "encaminhar_colegiado": {
+            "title": "Encaminhar para apreciação do colegiado ou comissão (Coordenação do Curso)",
+            "description": "Atendidos os requisitos do art. 44, a Coordenação envia a solicitação para análise de mérito pela comissão específica (composta por no mínimo 3 docentes) ou pelo Colegiado do Curso.",
+            "docs": [
+                  "Solicitação e histórico acadêmico encaminhados à comissão/colegiado."
+            ]
+      },
+      "avaliar_decidir": {
+            "title": "Avaliar e decidir sobre a flexibilização (Comissão ou Colegiado do Curso)",
+            "description": "A comissão (ou o Colegiado do Curso, caso a comissão não delibere) aprecia o pedido, observando também o limite regulamentar de apenas uma utilização por componente curricular (ou equivalente) ao longo de todo o curso.",
+            "docs": [
+                  "Parecer ou ata de deliberação da comissão ou do Colegiado do Curso."
+            ]
+      },
+      "gateway_colegiado": {
+            "title": "Decisão: O colegiado aprovou?",
+            "description": "Define se a solicitação foi deferida pela instância colegiada ou indeferida no mérito.",
+            "docs": [
+                  "Decisão formal da comissão ou do Colegiado do Curso."
+            ]
+      },
+      "efetivar_matricula": {
+            "title": "Efetivar a matrícula do aluno (Coordenação do Curso)",
+            "description": "Em caso de aprovação, a Coordenação do Curso realiza a matrícula do(a) estudante no componente curricular pleiteado diretamente no SIGAA.",
+            "docs": [
+                  "Comprovante de matrícula efetivada no SIGAA."
+            ]
+      },
+      "envio_email": {
+            "title": "Envio de e-mail (Coordenação do Curso)",
+            "description": "Independentemente do resultado final (aprovação ou reprovação pelo colegiado), a Coordenação comunica oficialmente a decisão ao(à) estudante por e-mail institucional.",
+            "docs": [
+                  "E-mail institucional informando a decisão final e a situação da matrícula."
+            ]
+      },
+      "fim_indeferido_art44": {
+            "title": "Fim do Processo — Indeferido por Não Atendimento ao Art. 44",
+            "description": "A solicitação foi encerrada por não cumprir os pré-requisitos normativos mínimos estabelecidos no RCG/UFCA.",
+            "docs": [
+                  "Registro de indeferimento comunicado ao(à) discente."
+            ]
+      },
+      "fim_final": {
+            "title": "Fim do Processo — Decisão Final Comunicada",
+            "description": "A deliberação do colegiado foi executada e formalmente comunicada ao(à) estudante, encerrando o processo.",
+            "docs": [
+                  "Registro no SIGAA (se aprovado) e e-mail de ciência enviado ao(à) aluno(a)."
+            ]
+      }
+};
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    updateZoom(100);
+    selectStep("solicitar_quebra");
+  </script>
+</body>
+</html>

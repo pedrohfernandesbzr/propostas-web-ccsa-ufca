@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atendimento aos Discentes - Curso Template — UFCA</title>
+  <style>
+    /* ==========================================================================
+                                     TOKENS VISUAIS
+       ========================================================================== */
+    :root {
+      --c-primary: #47362E;       /* Marrom institucional (menu principal e rodapé) */
+      --c-primary-dark: #3a2c25;  /* Tom mais escuro para hover */
+      --c-accent: #f2a541;        /* Dourado/Laranja de destaque institucional */
+      --c-teal: #2b859c;          /* Azul-petróleo de destaque */
+      --c-teal-dark: #237084;
+      --c-green-icon: #78a300;    /* Verde institucional de ícones */
+      --c-cta-lime: #a8c813;      /* Verde-limão para botões de ação */
+      --c-cta-lime-hover: #96b40f;
+      --c-btn-download: #00a99d;  /* Verde-água dos botões de download */
+      --c-btn-download-hover: #008f85;
+      --c-link: #0b6e8a;
+      --c-bg: #ffffff;
+      --c-soft: #f5f7f8;
+      --c-text: #333333;
+      --c-muted: #6b7780;
+      --c-border: #dce2e6;
+      --c-topbar: #071D41;        /* Barra superior Gov.br */
+      --radius: 4px;
+      --maxw: 1140px;
+      --logo-h: 92px;
+      --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--c-text);
+      background: var(--c-bg);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    a { color: var(--c-link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    img { max-width: 100%; height: auto; }
+
+    .container {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    /* ==========================================================================
+       1. BARRA SUPERIOR GOV.BR & CABEÇALHO INSTITUCIONAL (PADRÃO)
+       ========================================================================== */
+    .topbar {
+      background: var(--c-topbar);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .topbar .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 30px;
+      gap: 12px;
+    }
+    .govbr-brand {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+    }
+    .govbr-brand span { font-weight: 400; opacity: 0.85; }
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+    }
+    .topbar-links a { color: #e2e8f0; }
+    .topbar-links a:hover { color: #ffffff; text-decoration: none; }
+    .topbar-links .sep { color: rgba(255, 255, 255, 0.28); }
+
+    /* Barra de Acessibilidade e Utilitários */
+    .utility-strip {
+      border-bottom: 1px solid #eef1f3;
+      font-size: 0.76rem;
+      color: var(--c-muted);
+      background: #fff;
+    }
+    .utility-strip .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .util-left, .util-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .util-left a, .util-right a { color: var(--c-muted); }
+    .util-left a:hover, .util-right a:hover { color: var(--c-primary); }
+    .btn-contrast {
+      background: none;
+      border: 0;
+      padding: 2px 4px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--c-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-contrast:hover { color: var(--c-primary); }
+
+    /* Faixa da Marca UFCA + Box Informação para */
+    .header-brand {
+      background: #fff;
+      padding: 12px 0 14px;
+    }
+    .header-brand .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--c-primary);
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1.1;
+    }
+    .logo:hover { text-decoration: none; }
+    .logo-mark {
+      height: var(--logo-h);
+      display: flex;
+      align-items: center;
+      flex: none;
+    }
+    .logo-mark img {
+      height: 100%;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Caixa "Informação para" */
+    .audience-box {
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 6px 12px 8px;
+      background: #fff;
+      text-align: center;
+    }
+    .audience-label {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--c-muted);
+      margin-bottom: 4px;
+    }
+    .audience-links {
+      display: flex;
+      gap: 12px;
+      font-size: 0.78rem;
+    }
+    .audience-links a {
+      color: var(--c-text);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       2. MENU PRINCIPAL & BARRA DE SUBSEÇÃO "CURSOS >" (PADRÃO)
+       ========================================================================== */
+    .main-menu {
+      background: var(--c-primary);
+      position: relative;
+      z-index: 20;
+    }
+    .main-menu .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+    }
+    .main-menu > .container > ul { display: flex; }
+    .main-menu li { position: relative; }
+    .main-menu .top-link {
+      display: block;
+      padding: 13px 14px;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .main-menu .top-link:hover {
+      background: var(--c-primary-dark);
+      text-decoration: none;
+    }
+    .main-menu .quick {
+      display: flex;
+      align-items: center;
+    }
+    .main-menu .quick a {
+      color: #ffffff;
+      font-size: 0.78rem;
+      padding: 13px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .main-menu .quick a:hover {
+      background: var(--c-primary-dark);
+      text-decoration: none;
+    }
+    .submenu {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: 100%;
+      min-width: 250px;
+      background: #fff;
+      border: 1px solid var(--c-border);
+      border-top: 3px solid var(--c-accent);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      padding: 8px 0;
+    }
+    .has-sub:hover .submenu,
+    .has-sub:focus-within .submenu { display: block; }
+    .submenu a {
+      display: block;
+      padding: 7px 18px;
+      color: var(--c-text);
+      font-size: 0.86rem;
+    }
+    .submenu a:hover {
+      background: var(--c-soft);
+      text-decoration: none;
+    }
+    .submenu .group {
+      padding: 6px 18px 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--c-muted);
+      text-transform: uppercase;
+    }
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: 0;
+      color: #fff;
+      font-size: 1.5rem;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    /* Barra de Subseção */
+    .section-bar {
+      background: var(--c-primary);
+      color: #fff;
+    }
+    .section-bar .container {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .section-bar .label {
+      padding: 9px 12px 9px 0;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #fff;
+    }
+    .section-bar a {
+      color: #f1f5f9;
+      padding: 9px 12px;
+    }
+    .section-bar a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    .section-bar a.current {
+      color: var(--c-accent);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT DE 2 COLUNAS (ÁREA DE CONTEÚDO À ESQUERDA + SIDEBAR À DIREITA)
+       ========================================================================== */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.75fr) minmax(250px, 1fr);
+      gap: 34px;
+      padding: 24px 0 48px;
+      align-items: start;
+    }
+
+    /* Breadcrumb e Cabeçalho da Subpágina */
+    .breadcrumb {
+      font-size: 0.78rem;
+      color: var(--c-muted);
+      margin-bottom: 10px;
+    }
+    .breadcrumb a { color: var(--c-link); }
+    .breadcrumb span.sep { margin: 0 6px; color: #9aa5ad; }
+
+    .page-title {
+      margin: 0 0 10px;
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.2;
+    }
+    .page-subtitle,
+    .abre {
+      border-left: 3px solid var(--c-accent);
+      padding-left: 10px;
+      font-size: 0.95rem;
+      color: #555555;
+      margin: 0 0 12px;
+      line-height: 1.35;
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #eef1f3;
+      padding-top: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .updated {
+      font-size: 0.74rem;
+      color: #88929b;
+      margin: 0;
+    }
+    .share-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      background: #7d8790;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .share-btn:hover {
+      background: var(--c-primary);
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       4. COMPONENTES REUTILIZÁVEIS PARA O CORPO DAS SUBPÁGINAS
+       ========================================================================== */
+    .page-content {
+      min-height: 260px;
+      font-size: 0.93rem;
+      color: #3a3a3a;
+    }
+    .page-content h2 {
+      font-size: 1.3rem;
+      color: var(--c-primary);
+      margin: 24px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .page-content h3 {
+      font-size: 1.08rem;
+      color: #2b2b2b;
+      margin: 18px 0 8px;
+    }
+    .page-content p {
+      margin: 0 0 1em;
+    }
+    .page-content p:last-child {
+      margin-bottom: 0;
+    }
+    .page-content ul.bullet-list {
+      list-style: disc;
+      padding-left: 22px;
+      margin: 0 0 1em;
+    }
+    .page-content ul.bullet-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Caixa de aviso / destaque institucional */
+    .callout-box {
+      background: var(--c-soft);
+      border-left: 4px solid var(--c-accent);
+      padding: 12px 16px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+
+    /* Sistema de Abas (Tabs) */
+    .tabs { margin-top: 18px; }
+    .tab-list {
+      display: flex;
+      gap: 2px;
+      border-bottom: 1px solid var(--c-border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: none;
+      border: 1px solid transparent;
+      border-bottom: 0;
+      padding: 10px 20px;
+      font: inherit;
+      font-size: 0.88rem;
+      color: #555555;
+      cursor: pointer;
+      border-radius: var(--radius) var(--radius) 0 0;
+      transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--c-primary); }
+    .tab-btn[aria-selected="true"] {
+      background: #ffffff;
+      border-color: var(--c-border);
+      color: #2b2b2b;
+      font-weight: 700;
+      margin-bottom: -1px;
+      border-bottom: 1px solid #ffffff;
+    }
+    .tab-panel {
+      display: none;
+      border: 1px solid var(--c-border);
+      border-top: 0;
+      padding: 20px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: #ffffff;
+    }
+    .tab-panel.active { display: block; }
+
+    /* Acordeões (Details / Summary) */
+    .acc-title {
+      margin: 20px 0 10px;
+      font-size: 1.05rem;
+      color: var(--c-primary);
+    }
+    .acc-title:first-child { margin-top: 0; }
+    .acc-group {
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      margin: 0 0 22px;
+      background: #ffffff;
+    }
+    .acc-group > details + details {
+      border-top: 1px solid var(--c-border);
+    }
+    .acc-group details > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--c-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .acc-group details > summary::-webkit-details-marker { display: none; }
+    .acc-group details > summary::before {
+      content: "";
+      border-left: 5px solid currentColor;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      transition: transform 0.15s;
+      flex: none;
+    }
+    .acc-group details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+    .acc-group details[open] > summary {
+      color: var(--c-text);
+    }
+    .acc-group details > summary:hover {
+      background: var(--c-soft);
+    }
+    .acc-body {
+      padding: 8px 16px 18px;
+      border-top: 1px solid #eef1f3;
+    }
+    .acc-body iframe {
+      display: block;
+      width: 100%;
+      border: none;
+      margin: 14px 0;
+    }
+
+    /* Botão de Download e Metadados de Documento */
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--c-btn-download);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      margin-top: 6px;
+      transition: background 0.15s;
+    }
+    .btn-download:hover {
+      background: var(--c-btn-download-hover);
+      text-decoration: none;
+      color: #ffffff;
+    }
+    .doc-updated {
+      margin: 10px 0 0;
+      font-size: 0.75rem;
+      color: var(--c-muted);
+    }
+
+    /* Tabelas institucionais */
+    .ufca-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin: 14px 0;
+    }
+    .ufca-table th,
+    .ufca-table td {
+      border: 1px solid var(--c-border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+    .ufca-table th {
+      background: var(--c-soft);
+      color: var(--c-primary);
+      font-weight: 700;
+    }
+
+    /* Guia visual do espaço editável (remova ao preencher a subpágina) */
+    .editable-placeholder {
+      border: 2px dashed var(--c-border);
+      background: var(--c-soft);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--c-muted);
+    }
+    .editable-placeholder strong {
+      display: block;
+      color: var(--c-primary);
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    /* ==========================================================================
+       5. CAIXA DE FEEDBACK PADRÃO ("Ajude-nos a melhorar esta página")
+       ========================================================================== */
+    .suggest {
+      margin-top: 36px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 16px 18px;
+      background: #fff;
+    }
+    .suggest h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: #2b2b2b;
+    }
+    .suggest label {
+      display: block;
+      font-size: 0.85rem;
+      color: #444;
+      margin-bottom: 8px;
+    }
+    .suggest input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      font: inherit;
+      font-size: 0.88rem;
+    }
+    .suggest input[type="text"]:focus {
+      outline: 2px solid var(--c-link);
+      border-color: var(--c-link);
+    }
+    .suggest button {
+      margin-top: 10px;
+      padding: 7px 18px;
+      border: 0;
+      background: var(--c-primary);
+      color: #fff;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .suggest.open button { display: inline-block; }
+    .suggest-foot {
+      background: var(--c-soft);
+      border: 1px solid var(--c-border);
+      border-top: 0;
+      padding: 9px 18px;
+      font-size: 0.8rem;
+      color: var(--c-muted);
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+    .thanks {
+      margin-top: 8px;
+      color: #2e7d32;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    /* ==========================================================================
+       6. BARRA LATERAL DIREITA PADRÃO (SIDEBAR DO CURSO)
+       ========================================================================== */
+    .side h4 {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #2b2b2b;
+    }
+    .side-menu {
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+    .side-menu + .side-menu {
+      margin-top: 16px;
+    }
+    .side-menu li + li {
+      border-top: 1px solid var(--c-border);
+    }
+    .side-menu a {
+      display: block;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      color: #333333;
+      transition: background 0.15s, color 0.15s;
+    }
+    .side-menu a:hover {
+      background: var(--c-soft);
+      color: var(--c-primary);
+      text-decoration: none;
+    }
+    .side-menu a.active {
+      background: var(--c-soft);
+      color: var(--c-primary);
+      font-weight: 700;
+      border-left: var(--c-accent);
+    }
+
+    /* ==========================================================================
+       7. RODAPÉ INSTITUCIONAL PADRÃO
+       ========================================================================== */
+    footer {
+      background: var(--c-primary);
+      color: #e2e8f0;
+      padding: 36px 0 28px;
+      font-size: 0.86rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    footer h4 {
+      margin: 0 0 10px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    footer a {
+      color: #d6e2e7;
+      display: block;
+      padding: 3px 0;
+    }
+    footer a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+    .proto-note {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       ALTO CONTRASTE (ACESSIBILIDADE)
+       ========================================================================== */
+    body.high-contrast {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+    body.high-contrast .utility-strip,
+    body.high-contrast .header-brand,
+    body.high-contrast .audience-box,
+    body.high-contrast .side-menu,
+    body.high-contrast .suggest,
+    body.high-contrast .suggest-foot,
+    body.high-contrast .editable-placeholder,
+    body.high-contrast .tab-panel,
+    body.high-contrast .acc-group,
+    body.high-contrast .callout-box,
+    body.high-contrast .submenu {
+      background: #000000 !important;
+      color: #ffffff !important;
+      border-color: #ffff00 !important;
+    }
+    body.high-contrast a,
+    body.high-contrast .page-title,
+    body.high-contrast .side h4,
+    body.high-contrast .suggest h4,
+    body.high-contrast .tab-btn[aria-selected="true"] {
+      color: #ffff00 !important;
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDADE (TABLET & CELULAR)
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .main-menu .container { flex-wrap: wrap; }
+      .mobile-toggle { display: block; }
+      .main-menu > .container > ul {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+      }
+      .main-menu.open > .container > ul { display: flex; }
+      .main-menu .quick { display: none; }
+      .submenu {
+        position: static;
+        box-shadow: none;
+        border: 0;
+        border-left: 3px solid var(--c-accent);
+        display: none;
+      }
+      .has-sub.open .submenu { display: block; }
+      .topbar-links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .page-title { font-size: 1.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="sr-only" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- ========================================================================
+       [PADRÃO] 1. BARRA GOV.BR & CABEÇALHO INSTITUCIONAL UFCA
+       ======================================================================== -->
+  <div class="topbar">
+    <div class="container">
+      <a class="govbr-brand" href="#" aria-label="Portal Gov.br">gov.br</a>
+      <div class="topbar-links">
+        <a href="#">Comunica BR</a><span class="sep">|</span>
+        <a href="#">Acesso à Informação</a><span class="sep">|</span>
+        <a href="#">Participe</a><span class="sep">|</span>
+        <a href="#">Legislação</a><span class="sep">|</span>
+        <a href="#">Órgãos do Governo</a>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="utility-strip">
+      <div class="container">
+        <div class="util-left">
+          <a href="#">Acessibilidade</a>
+          <a href="#">Mapa do site</a>
+          <a href="#">Ouvidoria</a>
+          <a href="#">Proteção de Dados</a>
+        </div>
+        <div class="util-right">
+          <a href="#">Internacional</a>
+          <button id="contrast" class="btn-contrast" type="button" aria-pressed="false">◐ Alto contraste</button>
+          <a href="#">⊞ UFCA Digital</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-brand">
+      <div class="container">
+        <a class="logo" href="#" aria-label="Página inicial da UFCA">
+          <span class="logo-mark">
+            <!-- Ajuste o caminho da logo conforme a pasta da subpágina -->
+            <img id="logoImg" src="images/assinatura-horizontal-principal_Prancheta-1.png" alt="Logo da Universidade Federal do Cariri (UFCA)" />
+          </span>
+        </a>
+
+        <div class="audience-box">
+          <span class="audience-label">▣ Informação para</span>
+          <div class="audience-links">
+            <a href="#">Estudantes ▾</a>
+            <a href="#">Servidores ▾</a>
+            <a href="#">Imprensa ▾</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="main-menu" id="mainMenu" aria-label="Menu principal">
+      <div class="container">
+        <button class="mobile-toggle" id="menuToggle" type="button" aria-label="Abrir menu">☰</button>
+        <ul>
+          <li class="has-sub">
+            <a class="top-link" href="#">Instituição ▾</a>
+            <div class="submenu">
+              <a href="#">Apresentação e História</a>
+              <a href="#">Campi</a>
+              <a href="#">Planejamento Estratégico</a>
+              <a href="#">Reitoria</a>
+              <div class="group">Administrativo</div>
+              <a href="#">Estrutura Organizacional</a>
+              <a href="#">Manuais, Guias e Tutoriais</a>
+              <a href="#">Serviços</a>
+            </div>
+          </li>
+          <li class="has-sub">
+            <a class="top-link" href="#">Acadêmico ▾</a>
+            <div class="submenu">
+              <div class="group">Ensino</div>
+              <a href="#">Ações de Ensino</a>
+              <a href="#">Diplomas e Colação de Grau</a>
+              <div class="group">Pesquisa</div>
+              <a href="#">Ações de Pesquisa</a>
+              <div class="group">Extensão</div>
+              <a href="#">Ações de Extensão</a>
+              <div class="group">Cultura</div>
+              <a href="#">Cultura</a>
+            </div>
+          </li>
+          <li class="has-sub">
+            <a class="top-link" href="#">Cursos ▾</a>
+            <div class="submenu">
+              <div class="group">Por modalidade</div>
+              <a href="#">Graduação</a>
+              <a href="#">Pós-Graduação</a>
+              <a href="#">Educação a Distância</a>
+              <a href="#">Idiomas</a>
+            </div>
+          </li>
+          <li class="has-sub">
+            <a class="top-link" href="#">Admissão ▾</a>
+            <div class="submenu">
+              <div class="group">Graduação</div>
+              <a href="#">Processo seletivo</a>
+              <a href="#">Mobilidade acadêmica</a>
+              <div class="group">Concursos</div>
+              <a href="#">Docentes</a>
+              <a href="#">Técnicos</a>
+            </div>
+          </li>
+          <li class="has-sub">
+            <a class="top-link" href="#">Acesso à Informação ▾</a>
+            <div class="submenu">
+              <a href="#">Ações e Programas</a>
+              <a href="#">Auditorias</a>
+              <a href="#">Licitações e Contratos</a>
+              <a href="#">Perguntas Frequentes</a>
+            </div>
+          </li>
+        </ul>
+
+        <ul class="quick">
+          <li><a href="#">☎ Telefones</a></li>
+          <li><a href="#">📰 Notícias</a></li>
+          <li><a href="#">📅 Calendários</a></li>
+          <li><a href="#">🗓 Eventos</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="section-bar">
+      <div class="container">
+        <span class="label">Cursos ›</span>
+        <a href="#">#VemSerUFCA</a>
+        <a href="#">Educação a Distância ▾</a>
+        <a class="current" href="#">Graduação ▾</a>
+        <a href="#">Pós-Graduação ▾</a>
+        <a href="#">Idiomas</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       2. ESTRUTURA CENTRAL (COLUNA DE CONTEÚDO + SIDEBAR PADRÃO)
+       ======================================================================== -->
+  <main class="container" id="conteudo">
+    <div class="layout">
+
+      <!-- ====================================================================
+           COLUNA ESQUERDA: ÁREA DE EDIÇÃO DO CONTEÚDO DA SUBPÁGINA
+           ==================================================================== -->
+      <article>
+        <!-- EDITAR: Caminho de navegação (Breadcrumb) -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#">Página Inicial</a><span class="sep">/</span>
+          <a href="#">Cursos</a><span class="sep">/</span>
+          <a href="#">Graduação</a><span class="sep">/</span>
+          <a href="cursos_pages/template_pagina_cursos.html">Curso Template</a><span class="sep">/</span>
+          <span>Atendimento aos Discentes - Secretaria</span>
+        </nav>
+
+        <!-- EDITAR: Título e subtítulo da subpágina -->
+        <h1 class="page-title">Atendimento aos Discentes - Secretaria</h1>
+        <p class="page-subtitle">Esta página é dedicada para orientar o estudante sobre os processos acadêmicos no seu respectivo curso.</p>
+
+        <div class="meta-bar">
+          <p class="updated">Publicado em 20/11/2026. Atualizado em 08/12/2026 às 22h20.</p>
+          <div class="share-icons" aria-label="Compartilhar página">
+            <a class="share-btn" href="#" title="Compartilhar no Facebook" aria-label="Facebook">f</a>
+            <a class="share-btn" href="#" title="Compartilhar no X (Twitter)" aria-label="X">𝕏</a>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             >>> INÍCIO DO CORPO EDITÁVEL DA SUBPÁGINA <<<
+             Substitua o bloco abaixo pelo conteúdo específico da subpágina
+             (parágrafos, abas .tabs, acordeões .acc-group, tabelas .ufca-table, etc.)
+             ================================================================== -->
+        <section class="page-content" aria-label="Conteúdo principal da página">
+
+          <p><b>O que é esta página?</b> O projeto reúne fluxogramas no formato de Procedimento Operacional Padrão (POP) que orientam os estudantes nas principais solicitações acadêmicas, como matrícula, matrícula em estágio, trancamento e processo de TCC. Cada fluxograma detalha o que fazer, onde e em qual sistema solicitar, quais documentos apresentar, quais setores analisam o pedido, quais são os prazos e para onde o processo é encaminhado em cada etapa do trâmite. O objetivo é reduzir dúvidas e idas desnecessárias aos setores, padronizar a informação, dar mais transparência ao andamento dos processos e facilitar o trabalho de quem atende, com um material visual, de fácil acesso e simples de atualizar.</p>
+
+          <p><b>Como usar?</b> Selecione abaixo a aba <em>Lista de Processos</em>, clique sobre o procedimento desejado para visualizar o fluxograma interativo e baixe o formulário correspondente, ou utilize a aba <em>Falar com a Secretaria</em> para solicitar atendimento.</p>
+
+          <div class="tabs">
+            <div class="tab-list" role="tablist">
+              <button class="tab-btn" role="tab" aria-selected="true" aria-controls="p1" id="t1" type="button">Lista de Processos</button>
+              <button class="tab-btn" role="tab" aria-selected="false" aria-controls="p2" id="t2" type="button">Falar com a Secretaria</button>
+            </div>
+
+            <!-- =========================================================================================
+                                               ABA 1: LISTA DE PROCESSOS
+       ==================================================================================================== -->
+            <section class="tab-panel active" id="p1" role="tabpanel" aria-labelledby="t1">
+
+              <!-- SEÇÃO 1: PROCESSOS GERAIS -->
+              <h3 class="acc-title">Processos Gerais</h3>
+              <div class="acc-group">
+
+                <!-- ________________________________________APROVEITAMENTO DE ESTUDOS___________________________________ -->
+                <details>
+                  <summary>Aproveitamento de Estudos</summary>
+                  <div class="acc-body">
+                    <p>O aproveitamento de estudos é o processo pelo qual um estudante solicita a dispensa de disciplinas ou atividades curriculares em um curso porque já as cursou e foi aprovado anteriormente, seja na mesma instituição ou em outra universidade ou programa de intercâmbio, podendo ser de nível técnico ou superior. A aprovação depende de cada caso e precisa estar coerente com a ementa da disciplina que se pretende aproveitar.</p>
+
+                    <iframe src="fluxograma-pages/aproveitamento-de-estudos.html" height="800" title="Aproveitamento de Estudos"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+
+                <!-- _____________________________________ATIVIDADES COMPLEMENTARES_____________________________________________ -->
+                <details>
+                  <summary>Atividades Complementares</summary>
+                  <div class="acc-body">
+                    <p>O(A) estudante deve ter as devidas comprovações de que participou das atividades apresentadas, como declarações e certificados devidamente assinados, contendo a carga horária total da atividade. No Curso de Arquivologia a carga horária das Atividades Complementares será de 128 horas, o equivalente a 8 créditos. Como fazer: Acessar o SIGAA &gt; Ensino &gt; Registro de atividades autônomas &gt; Cadastrar novo registro &gt; anexar Comprovante da Atividade &gt; selecionar o tipo da Atividade Autônoma &gt; Realizar a descrição da atividade. Repita o processo para anexar as comprovações que achar necessárias. Em seguida, enviar e-mail para a coordenação do curso (arquivologia.ccsa@ufca.edu.br) solicitando análise das atividades complementares. Anexar ao e-mail todos os certificados que foram cadastrados no SIGAA.</p>
+
+                    <iframe src="fluxograma-pages/atividades-complementares.html" height="800" title="Atividades Complementares"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+
+                <!-- _____________________________CANCELAMENTO DE PROGRAMA (DESISTÊNCIA DEFINITIVA DO CURSO)_____________________________ -->
+                <details>
+                  <summary>Cancelamento de Programa (Desistência Definitiva do Curso)</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/cancelamento-de-programa.html" height="800" title="Cancelamento de Programa"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+
+                <!-- _____________________________Colação de Grau_____________________________ -->
+                <details>
+                  <summary>Colação de Grau</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/colacao-de-grau.html" height="800" title="Colação de Grau"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Depósito de Trabalho de Conclusão de Curso - TCC_____________________________ -->
+                <details>
+                  <summary>Depósito de Trabalho de Conclusão de Curso - TCC</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/deposito-de-tcc.html" height="800" title="Depósito de TCC"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________E-mail Institucional e Acesso ao Wi-Fi_____________________________ -->
+                <details>
+                  <summary>E-mail Institucional e Acesso ao Wi-Fi</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/email-institucional-wifi.html" height="800" title="E-mail Institucional e Acesso ao Wi-Fi"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Estágio Curricular Supervisionado_____________________________ -->
+                <details>
+                  <summary>Estágio Curricular Supervisionado</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/estagio-curricular-supervisionado.html" height="800" title="Estágio Curricular Supervisionado"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________ Flexibilização de Pré-Requisito (Quebra de Pré-Requisito)_____________________________ -->
+                <details>
+                  <summary> Flexibilização de Pré-Requisito (Quebra de Pré-Requisito)</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/quebra-de-pre-requisito.html" height="800" title=" Flexibilização de Pré-Requisito (Quebra de Pré-Requisito)"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Matrículas_____________________________ -->
+                <details>
+                  <summary>Matrículas</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/matriculas.html" height="800" title="Matrículas"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Regime de Exercícios Domiciliares (Regime Especial)_____________________________ -->
+                <details>
+                  <summary>Regime de Exercícios Domiciliares (Regime Especial)</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/regime-especial.html" height="800" title="Regime de Exercícios Domiciliares (Regime Especial)"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Segunda Chamada_____________________________ -->
+                <details>
+                  <summary>Segunda Chamada</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/segunda-chamada.html" height="800" title="Segunda Chamada"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Trabalho de Conclusão de Curso (Matrícula)_____________________________ -->
+                <details>
+                  <summary>rabalho de Conclusão de Curso (Matrícula)</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/matricula-tcc.html" height="800" title="rabalho de Conclusão de Curso (Matrícula)"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Trancamento de Disciplina (Parcial)_____________________________ -->
+                <details>
+                  <summary>Trancamento de Disciplina (Parcial)</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/trancamento-parcial.html" height="800" title="Trancamento de Disciplina (Parcial)"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+                <!-- _____________________________Trancamento Total (Suspensão de Programa)_____________________________ -->
+                <details>
+                  <summary>Trancamento Total (Suspensão de Programa)</summary>
+                  <div class="acc-body">
+                    <p>Descrição do Processo.</p>
+
+                    <iframe src="fluxograma-pages/trancamento-total.html" height="800" title="Trancamento Total (Suspensão de Programa)"></iframe>
+                    <a class="btn-download" href="COLE_AQUI_O_LINK_DO_DOCUMENTO" target="_blank" rel="noopener" download>&#x2B07; Formulário de solicitação</a>
+                    <p class="doc-updated">Última atualização: 2026-04-11 15:28:57</p>
+                  </div>
+                </details>
+
+              </div>
+            </section>
+
+            <!-- ABA 2: FALAR COM A SECRETARIA -->
+            <section class="tab-panel" id="p2" role="tabpanel" aria-labelledby="t2">
+              <p>O projeto reúne fluxogramas no formato de Procedimento Operacional Padrão (POP) que orientam os estudantes nas principais solicitações acadêmicas, como matrícula, matrícula em estágio, trancamento e processo de TCC. Cada fluxograma detalha o que fazer, onde e em qual sistema solicitar, quais documentos apresentar, quais setores analisam o pedido, quais são os prazos e para onde o processo é encaminhado em cada etapa do trâmite.</p>
+              <p>O objetivo é reduzir dúvidas e idas desnecessárias aos setores, padronizar a informação, dar mais transparência ao andamento dos processos e facilitar o trabalho de quem atende, com um material visual, de fácil acesso e simples de atualizar.</p>
+            </section>
+          </div>
+
+        </section>
+        <!-- ==================================================================
+             >>> FIM DO CORPO EDITÁVEL DA SUBPÁGINA <<<
+             ================================================================== -->
+
+        <!-- [PADRÃO] CAIXA "AJUDE-NOS A MELHORAR ESTA PÁGINA" -->
+        <form class="suggest" id="suggest" onsubmit="return false">
+          <h4>Ajude-nos a melhorar esta página</h4>
+          <label for="sugestao">Você sugere alguma correção ou melhoria?</label>
+          <input id="sugestao" type="text" maxlength="200" placeholder="Digite sua sugestão aqui..." />
+          <button type="submit">Enviar</button>
+          <div class="thanks" id="thanks">Obrigado pela sua contribuição! (Protótipo: sugestão registrada localmente.)</div>
+        </form>
+        <div class="suggest-foot">
+          Unidade responsável por esta página: <a href="cursos_pages/template_pagina_cursos.html">Curso Template.</a>
+        </div>
+      </article>
+
+      <!-- ====================================================================
+           [PADRÃO] COLUNA DIREITA: MENU LATERAL DO CURSO (SIDEBAR)
+           Adicione class="active" no link correspondente à subpágina atual
+           ==================================================================== -->
+      <aside class="side" aria-label="Menu do curso">
+        <h4>Curso Template</h4>
+
+        <!-- Bloco 1: Documentos e Órgãos Colegiados do Curso -->
+        <ul class="side-menu">
+          <li><a class="active" href="fluxograma_pages/atendimento_aos_discentes.html">Atendimento aos Discentes - Secretaria</a></li>
+          <li><a href="#">Atos Autorizativos</a></li>
+          <li><a href="#">Avaliações do MEC</a></li>
+          <li><a href="#">Biblioteca</a></li>
+          <li><a href="#">Colegiado</a></li>
+          <li><a href="#">Laboratórios</a></li>
+          <li><a href="#">Normas Acadêmicas</a></li>
+          <li><a href="#">Núcleo Docente Estruturante (NDE)</a></li>
+          <li><a href="#">Projeto Pedagógico</a></li>
+        </ul>
+
+        <!-- Bloco 2: Mídias e Divulgação do Curso -->
+        <ul class="side-menu">
+          <li><a href="#">Semana do Curso</a></li>
+          <li><a href="#">Empresa Júnior</a></li>
+          <li><a href="#">UFCA TV - sobre o curso</a></li>
+          <li><a href="#">Conheça o curso</a></li>
+          <li><a href="#">Instagram do Curso</a></li>
+        </ul>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       [PADRÃO] 3. RODAPÉ INSTITUCIONAL UFCA
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Transparência ativa</h4>
+          <a href="#">Avaliação Institucional</a>
+          <a href="#">Carta de serviços</a>
+          <a href="#">Portal da transparência</a>
+          <a href="#">Sustentabilidade</a>
+        </div>
+        <div>
+          <h4>Serviços</h4>
+          <a href="#">Assuntos Estudantis</a>
+          <a href="#">Bibliotecas</a>
+          <a href="#">Gestão de Pessoas</a>
+          <a href="#">Tecnologia da Informação</a>
+        </div>
+        <div>
+          <h4>Universidade Federal do Cariri</h4>
+          <p style="margin:0">
+            Av. Tenente Raimundo Rocha, 1639<br />
+            Cidade Universitária · Juazeiro do Norte – CE<br />
+            CEP 63048-080<br />
+            (88) 3221-9200
+          </p>
+        </div>
+        <div>
+          <h4>Contato</h4>
+          <a href="#">Fale conosco</a>
+          <a href="#">Ouvidoria</a>
+        </div>
+      </div>
+      <p class="proto-note">
+        Template institucional padronizado para Secretarias de Cursos do CCSA — Universidade Federal do Cariri (UFCA).
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Sistema de Abas (.tab-btn / .tab-panel)
+      var tabs = [].slice.call(document.querySelectorAll(".tab-btn"));
+      function showTab(btn) {
+        tabs.forEach(function (b) {
+          var isSelected = b === btn;
+          b.setAttribute("aria-selected", isSelected);
+          var panel = document.getElementById(b.getAttribute("aria-controls"));
+          if (panel) panel.classList.toggle("active", isSelected);
+        });
+      }
+      tabs.forEach(function (b, i) {
+        b.addEventListener("click", function () { showTab(b); });
+        b.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") {
+            var next = tabs[(i + 1) % tabs.length];
+            next.focus();
+            showTab(next);
+          }
+          if (e.key === "ArrowLeft") {
+            var prev = tabs[(i - 1 + tabs.length) % tabs.length];
+            prev.focus();
+            showTab(prev);
+          }
+        });
+      });
+
+      // 2. Botão de Alto Contraste
+      var contrastBtn = document.getElementById("contrast");
+      if (contrastBtn) {
+        contrastBtn.addEventListener("click", function () {
+          var active = document.body.classList.toggle("high-contrast");
+          contrastBtn.setAttribute("aria-pressed", active);
+        });
+      }
+
+      // 3. Menu Responsivo Mobile
+      var menu = document.getElementById("mainMenu");
+      var menuToggle = document.getElementById("menuToggle");
+      if (menu && menuToggle) {
+        menuToggle.addEventListener("click", function () {
+          menu.classList.toggle("open");
+        });
+      }
+      [].forEach.call(document.querySelectorAll(".has-sub > .top-link"), function (a) {
+        a.addEventListener("click", function (e) {
+          if (window.innerWidth <= 920) {
+            e.preventDefault();
+            a.parentNode.classList.toggle("open");
+          }
+        });
+      });
+
+      // 4. Formulário "Ajude-nos a melhorar esta página"
+      var form = document.getElementById("suggest");
+      var inp = document.getElementById("sugestao");
+      if (form && inp) {
+        inp.addEventListener("focus", function () {
+          form.classList.add("open");
+        });
+        form.addEventListener("submit", function () {
+          if (inp.value.trim() !== "") {
+            document.getElementById("thanks").style.display = "block";
+            inp.value = "";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

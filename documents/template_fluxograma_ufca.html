@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Template de Fluxograma BPMN — UFCA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ufca-brown: #422918;
+      --ufca-brown-hover: #583822;
+      --ufca-orange: #D97A2B;
+      --ufca-bg-callout: #F4F5F7;
+      --ufca-border: #E2E5E9;
+      --ufca-text: #333333;
+      --ufca-text-muted: #555555;
+    }
+
+    body {
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: var(--ufca-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Estilos interativos dos nós BPMN no SVG */
+    .bpmn-node {
+      cursor: pointer;
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover {
+      filter: drop-shadow(0 4px 8px rgba(66, 41, 24, 0.22));
+    }
+
+    .bpmn-node .node-shape {
+      transition: filter 0.18s ease;
+    }
+
+    .bpmn-node:hover .node-shape {
+      filter: brightness(0.96);
+    }
+
+    /* Destaque do elemento selecionado */
+    .bpmn-node.active .selection-ring {
+      opacity: 1;
+      animation: pulseRing 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* Barra de rolagem discreta apenas quando o usuário aplica zoom > 100% */
+    .diagram-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .diagram-scroll::-webkit-scrollbar-track {
+      background: #F4F5F7;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    .diagram-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-white text-[#333333] antialiased">
+
+  <!-- Container limpo (sem borda externa) otimizado para embutimento em iframe -->
+  <main class="w-full max-w-full mx-auto p-0 space-y-3">
+
+    <!-- ====================================================================
+         1. ÁREA DO DIAGRAMA BPMN + CONTROLES DE ZOOM
+         ==================================================================== -->
+    <section class="relative w-full bg-white overflow-hidden">
+
+      <!-- Barra superior de instrução e zoom -->
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F5F7] border-b border-[#E2E5E9]">
+        <span class="text-[11px] sm:text-xs text-[#555555] flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-[#D97A2B]"></span>
+          Clique em uma etapa do fluxograma para consultar os detalhes abaixo
+        </span>
+
+        <div class="inline-flex items-center rounded border border-[#D1D5DB] bg-white overflow-hidden shadow-2xs shrink-0" role="group" aria-label="Controles de zoom do fluxograma">
+          <button
+            id="zoomOutBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Diminuir zoom (-)"
+            aria-label="Diminuir zoom"
+          >
+            &minus;
+          </button>
+          <button
+            id="zoomResetBtn"
+            type="button"
+            class="px-2 py-0.5 text-[11px] font-semibold text-[#333333] border-x border-[#E2E5E9] hover:bg-[#F4F5F7] transition cursor-pointer min-w-[46px] text-center"
+            title="Ajustar à largura da tela (100%)"
+            aria-label="Restaurar zoom para 100%"
+          >
+            100%
+          </button>
+          <button
+            id="zoomInBtn"
+            type="button"
+            class="px-2 py-0.5 text-xs font-bold text-[#422918] hover:bg-[#F4F5F7] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+            title="Aumentar zoom (+)"
+            aria-label="Aumentar zoom"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Viewport do SVG -->
+      <div id="diagramViewport" class="diagram-scroll w-full overflow-x-auto overflow-y-hidden p-2 sm:p-3 bg-white">
+        <div id="diagramZoomWrapper" style="width: 100%;" class="transition-[width] duration-200 ease-out mx-auto">
+          <!-- EDITAR: Ajuste o viewBox (largura x altura) conforme o tamanho do seu fluxo -->
+          <svg
+            id="bpmnSvg"
+            viewBox="0 0 1120 420"
+            class="w-full h-auto select-none block"
+            role="img"
+            aria-label="Diagrama BPMN do processo"
+          >
+            <defs>
+              <filter id="bpmnShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="1.5" dy="2.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+
+              <marker
+                id="arrow"
+                viewBox="0 0 12 12"
+                refX="10"
+                refY="6"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path d="M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z" fill="#111827" />
+              </marker>
+            </defs>
+
+            <!-- =========================================================
+                 2. ESTRUTURA DA POOL E RAIAS (SWIMLANES)
+                 ========================================================= -->
+            <g id="swimlanes">
+              <!-- Borda externa da Pool -->
+              <rect x="8" y="8" width="1104" height="404" fill="#ffffff" stroke="#111827" stroke-width="1.6" />
+
+              <!-- Título Vertical do Processo (Pool) -->
+              <rect x="8" y="8" width="34" height="404" fill="#ffffff" stroke="#111827" stroke-width="1.5" />
+              <text
+                x="25"
+                y="210"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                transform="rotate(-90 25 210)"
+                font-size="14"
+                font-weight="700"
+                fill="#111827"
+              >
+                Nome do Processo
+              </text>
+
+              <!-- Raia 1 (Ex.: Aluno(a)) -->
+              <rect x="42" y="8" width="32" height="134" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="74" y="8" width="1038" height="134" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text
+                x="58"
+                y="75"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                transform="rotate(-90 58 75)"
+                font-size="13.5"
+                font-weight="700"
+                fill="#111827"
+              >
+                Ator / Raia 1
+              </text>
+
+              <!-- Raia 2 (Ex.: Coordenação do Curso) -->
+              <rect x="42" y="142" width="32" height="140" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="74" y="142" width="1038" height="140" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text
+                x="58"
+                y="212"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                transform="rotate(-90 58 212)"
+                font-size="13.5"
+                font-weight="700"
+                fill="#111827"
+              >
+                Ator / Raia 2
+              </text>
+
+              <!-- Raia 3 (Ex.: Setor Responsável) -->
+              <rect x="42" y="282" width="32" height="130" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <rect x="74" y="282" width="1038" height="130" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+              <text
+                x="58"
+                y="347"
+                text-anchor="middle"
+                dominant-baseline="middle"
+                transform="rotate(-90 58 347)"
+                font-size="13.5"
+                font-weight="700"
+                fill="#111827"
+              >
+                Ator / Raia 3
+              </text>
+            </g>
+
+            <!-- =========================================================
+                 3. CONECTORES DE FLUXO (SETAS)
+                 ========================================================= -->
+            <g id="connectors" fill="none" stroke="#111827" stroke-width="1.5">
+              <!-- Início -> Etapa 1 -->
+              <line x1="158" y1="75" x2="254" y2="75" marker-end="url(#arrow)" />
+              <!-- Etapa 1 -> Etapa 2 -->
+              <line x1="336" y1="115" x2="336" y2="171" marker-end="url(#arrow)" />
+              <!-- Etapa 2 -> Gateway -->
+              <line x1="418" y1="212" x2="514" y2="212" marker-end="url(#arrow)" />
+              <!-- Gateway -> Etapa 3 (Sim) -->
+              <polyline points="568,212 630,212 630,182 694,182" marker-end="url(#arrow)" />
+              <!-- Gateway -> Etapa 4 (Não) -->
+              <polyline points="542,238 542,347 694,347" marker-end="url(#arrow)" />
+              <!-- Etapa 3 -> Fim 1 -->
+              <line x1="866" y1="182" x2="968" y2="182" marker-end="url(#arrow)" />
+              <!-- Etapa 4 -> Fim 2 -->
+              <line x1="866" y1="347" x2="968" y2="347" marker-end="url(#arrow)" />
+            </g>
+
+            <!-- =========================================================
+                 4. ELEMENTOS CLICÁVEIS DO FLUXOGRAMA
+                 Cada grupo .bpmn-node deve ter um atributo data-step="chave"
+                 correspondente a uma entrada em STEPS_DATA no <script>.
+                 ========================================================= -->
+
+            <!-- MODELO: Evento de Início -->
+            <g class="bpmn-node" data-step="inicio" tabindex="0" role="button" aria-label="Evento de Início">
+              <circle class="selection-ring" cx="137" cy="75" r="27" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="137" cy="75" r="21" fill="#dcfce7" stroke="#14532d" stroke-width="2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <!-- MODELO: Tarefa / Atividade 1 -->
+            <g class="bpmn-node" data-step="etapa_1" tabindex="0" role="button" aria-label="Tarefa: Etapa 1">
+              <rect class="selection-ring" x="251" y="30" width="170" height="90" rx="5" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="256" y="35" width="160" height="80" rx="2" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="336" y="71" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">Título da Etapa 1</text>
+              <text x="336" y="89" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">(Solicitação)</text>
+            </g>
+
+            <!-- MODELO: Tarefa / Atividade 2 -->
+            <g class="bpmn-node" data-step="etapa_2" tabindex="0" role="button" aria-label="Tarefa: Etapa 2">
+              <rect class="selection-ring" x="251" y="167" width="170" height="90" rx="5" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="256" y="172" width="160" height="80" rx="2" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="336" y="208" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">Título da Etapa 2</text>
+              <text x="336" y="226" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">(Conferência)</text>
+            </g>
+
+            <!-- MODELO: Gateway Exclusivo (Decisão) -->
+            <g class="bpmn-node" data-step="gateway_1" tabindex="0" role="button" aria-label="Gateway Exclusivo: Decisão">
+              <polygon class="selection-ring" points="542,179 575,212 542,245 509,212" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <polygon class="node-shape" points="542,186 568,212 542,238 516,212" fill="#f7e872" stroke="#854d0e" stroke-width="1.7" filter="url(#bpmnShadow)" />
+              <text x="542" y="213" text-anchor="middle" dominant-baseline="middle" font-size="15" font-weight="700" fill="#713f12">X</text>
+              <text x="542" y="168" text-anchor="middle" font-size="12.5" font-weight="500" fill="#111827">Condição?</text>
+            </g>
+
+            <!-- MODELO: Tarefa / Atividade 3 -->
+            <g class="bpmn-node" data-step="etapa_3" tabindex="0" role="button" aria-label="Tarefa: Etapa 3">
+              <rect class="selection-ring" x="691" y="145" width="178" height="74" rx="5" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="696" y="150" width="168" height="64" rx="2" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="780" y="178" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">Título da Etapa 3</text>
+              <text x="780" y="196" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">(Caminho Positivo)</text>
+            </g>
+
+            <!-- MODELO: Tarefa / Atividade 4 -->
+            <g class="bpmn-node" data-step="etapa_4" tabindex="0" role="button" aria-label="Tarefa: Etapa 4">
+              <rect class="selection-ring" x="691" y="310" width="178" height="74" rx="5" fill="none" stroke="#D97A2B" stroke-width="3.2" opacity="0" />
+              <rect class="node-shape" x="696" y="315" width="168" height="64" rx="2" fill="#bce3fa" stroke="#0c4a6e" stroke-width="1.6" filter="url(#bpmnShadow)" />
+              <text x="780" y="343" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">Título da Etapa 4</text>
+              <text x="780" y="361" text-anchor="middle" font-size="13" font-weight="500" fill="#0f172a">(Caminho Alternativo)</text>
+            </g>
+
+            <!-- MODELO: Evento de Fim 1 -->
+            <g class="bpmn-node" data-step="fim_1" tabindex="0" role="button" aria-label="Evento de Fim 1">
+              <circle class="selection-ring" cx="991" cy="182" r="27" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="991" cy="182" r="21" fill="#f88383" stroke="#7f1d1d" stroke-width="2.2" filter="url(#bpmnShadow)" />
+            </g>
+
+            <!-- MODELO: Evento de Fim 2 -->
+            <g class="bpmn-node" data-step="fim_2" tabindex="0" role="button" aria-label="Evento de Fim 2">
+              <circle class="selection-ring" cx="991" cy="347" r="27" fill="none" stroke="#D97A2B" stroke-width="3.2" stroke-dasharray="4 2" opacity="0" />
+              <circle class="node-shape" cx="991" cy="347" r="21" fill="#f88383" stroke="#7f1d1d" stroke-width="2.2" filter="url(#bpmnShadow)" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. PAINEL DE DETALHES DA ETAPA SELECIONADA
+         ==================================================================== -->
+    <section
+      id="detailsPanel"
+      aria-live="polite"
+      class="w-full bg-white overflow-hidden"
+    >
+      <div class="px-4 sm:px-5 py-3 bg-[#F4F5F7] border-b border-[#E2E5E9] border-l-4 border-l-[#D97A2B]">
+        <h2 id="stepTitle" class="text-base sm:text-[17px] font-bold text-[#422918] leading-snug">
+          Título da Etapa
+        </h2>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#555555] mb-1.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#422918] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Descrição do Procedimento
+          </h3>
+          <p id="stepDescription" class="text-[#333333] leading-relaxed text-[13.5px] sm:text-sm">
+            Carregando descrição...
+          </p>
+        </div>
+
+        <div class="bg-[#F4F5F7] border border-[#E2E5E9] border-l-4 border-l-[#D97A2B] rounded-r p-3.5 sm:p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#422918] mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#D97A2B] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Documentos / Requisitos Envolvidos
+          </h3>
+          <ul id="stepDocs" class="space-y-1.5 text-[#333333] text-[13px] sm:text-sm list-disc list-inside leading-relaxed">
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * EDITAR: Preencha este objeto com os dados de cada nó (data-step) do SVG.
+     */
+    const STEPS_DATA = {
+      inicio: {
+        title: "Início do Processo",
+        description: "Descreva aqui o evento ou condição que dá início ao processo.",
+        docs: [
+          "Requisito ou condição inicial 1.",
+          "Requisito ou condição inicial 2."
+        ]
+      },
+      etapa_1: {
+        title: "Título da Etapa 1 (Solicitação)",
+        description: "Descreva o que o(a) solicitante deve fazer, em qual sistema e dentro de qual prazo.",
+        docs: [
+          "Documento obrigatório 1.",
+          "Formulário padrão preenchido."
+        ]
+      },
+      etapa_2: {
+        title: "Título da Etapa 2 (Conferência)",
+        description: "Descreva como o setor recebe, confere e tramita a solicitação.",
+        docs: [
+          "Checklist de conferência documental.",
+          "Despacho de encaminhamento."
+        ]
+      },
+      gateway_1: {
+        title: "Condição de Decisão",
+        description: "Descreva os critérios avaliados neste ponto de decisão e os dois caminhos possíveis.",
+        docs: [
+          "Parecer ou análise técnica que fundamenta a decisão."
+        ]
+      },
+      etapa_3: {
+        title: "Título da Etapa 3 (Caminho Positivo)",
+        description: "Descreva os procedimentos realizados quando a solicitação é aprovada/deferida.",
+        docs: [
+          "Registro no sistema institucional (SIGAA / SIPAC).",
+          "Comprovante de conclusão."
+        ]
+      },
+      etapa_4: {
+        title: "Título da Etapa 4 (Caminho Alternativo)",
+        description: "Descreva os procedimentos realizados quando a solicitação é indeferida ou devolvida para ajustes.",
+        docs: [
+          "Justificativa formal.",
+          "Notificação ao(à) interessado(a)."
+        ]
+      },
+      fim_1: {
+        title: "Fim do Processo — Concluído com Sucesso",
+        description: "Descreva o estado final do processo após a conclusão positiva.",
+        docs: [
+          "Registro definitivo concluído."
+        ]
+      },
+      fim_2: {
+        title: "Fim do Processo — Encerrado / Arquivado",
+        description: "Descreva o estado final do processo após encerramento ou arquivamento.",
+        docs: [
+          "Comprovante de arquivamento e ciência."
+        ]
+      }
+    };
+
+    const nodes = document.querySelectorAll(".bpmn-node");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDescription = document.getElementById("stepDescription");
+    const stepDocs = document.getElementById("stepDocs");
+
+    const diagramZoomWrapper = document.getElementById("diagramZoomWrapper");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+
+    let currentZoom = 100;
+    const MIN_ZOOM = 100;
+    const MAX_ZOOM = 200;
+    const ZOOM_STEP = 25;
+
+    function updateZoom(newZoom) {
+      currentZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, newZoom));
+      diagramZoomWrapper.style.width = `${currentZoom}%`;
+      zoomResetBtn.textContent = `${currentZoom}%`;
+      zoomOutBtn.disabled = currentZoom <= MIN_ZOOM;
+      zoomInBtn.disabled = currentZoom >= MAX_ZOOM;
+    }
+
+    zoomOutBtn.addEventListener("click", () => updateZoom(currentZoom - ZOOM_STEP));
+    zoomInBtn.addEventListener("click", () => updateZoom(currentZoom + ZOOM_STEP));
+    zoomResetBtn.addEventListener("click", () => updateZoom(100));
+
+    function selectStep(stepKey) {
+      const data = STEPS_DATA[stepKey];
+      if (!data) return;
+
+      nodes.forEach((node) => {
+        node.classList.toggle("active", node.dataset.step === stepKey);
+      });
+
+      stepTitle.textContent = data.title;
+      stepDescription.textContent = data.description;
+
+      stepDocs.innerHTML = "";
+      data.docs.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc;
+        stepDocs.appendChild(li);
+      });
+    }
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectStep(node.dataset.step));
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectStep(node.dataset.step);
+        }
+      });
+    });
+
+    // EDITAR: Defina qual etapa deve vir selecionada ao abrir a página
+    updateZoom(100);
+    selectStep("etapa_1");
+  </script>
+</body>
+</html>
