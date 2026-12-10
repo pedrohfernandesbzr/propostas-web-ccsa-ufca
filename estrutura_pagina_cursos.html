@@ -806,6 +806,44 @@
       .footer-grid { grid-template-columns: 1fr; }
       .course-title { font-size: 1.65rem; }
     }
+
+    /* ==========================================================================
+       BOTÃO FLUTUANTE DO CHATBOT UFCA (WIDGET LAUNCHER)
+       ========================================================================== */
+    .chat-widget-launcher {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: #3B6E75;
+      color: #FFFFFF;
+      border: 2px solid #3A332D;
+      border-radius: 50px;
+      padding: 10px 20px 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .chat-widget-launcher:hover {
+      background-color: #2E585E;
+      transform: translateY(-2px);
+    }
+
+    .chat-widget-launcher img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      padding: 2px;
+      object-fit: contain;
+    }
   </style>
 </head>
 <body>
@@ -852,7 +890,7 @@
         <a class="logo" href="#" aria-label="Página inicial da UFCA">
           <span class="logo-mark">
             <!-- Caminho local padrão -->
-            <img id="logoImg" src="../images/assinatura-horizontal-principal_Prancheta-1.png" alt="Logo da Universidade Federal do Cariri (UFCA)" />
+            <img id="logoImg" src="images/assinatura-horizontal-principal_Prancheta-1.png" alt="Logo da Universidade Federal do Cariri (UFCA)" />
             <span class="logo-fallback" aria-hidden="true">
               <span class="fallback-badge">UFCA</span>
               <span class="fallback-text">Universidade<br />Federal do Cariri</span>
@@ -979,7 +1017,7 @@
 
         <!-- Data da última atualização da página -->
         <div class="meta-bar">
-          <p class="updated">Atualizado em 05/12/2026 às 21h00</p>
+          <p class="updated">Atualizado em 09/12/2026 às 22h00</p>
           <div class="share-icons" aria-label="Compartilhar página">
             <a class="share-btn" href="#" title="Compartilhar no Facebook" aria-label="Facebook">f</a>
             <a class="share-btn" href="#" title="Compartilhar no X (Twitter)" aria-label="X">𝕏</a>
@@ -989,8 +1027,8 @@
         <!-- Foto/Banner de destaque do curso (substitua o src pela foto oficial do curso) -->
         <figure class="course-hero">
           <img
-            src="banners\curso_template.png"
-            alt="Estudantes e atividades acadêmicas do curso da UFCA"
+            src="cursos_pages/banners\curso_template.png"
+            alt="Banner da página com estrutura padrão para os cursos do CCSA"
           />
         </figure>
 
@@ -1080,73 +1118,16 @@
 
           <!-- ABA 2: MATRIZ CURRICULAR (Modelo editável para as secretarias) -->
           <section class="tab-panel" id="panel-matriz" role="tabpanel" aria-labelledby="tab-matriz">
-            <div class="template-callout">
-              <strong>Modelo para Secretaria:</strong> Insira abaixo o link direto para o SIGAA, o arquivo PDF da matriz curricular vigente ou incorpore o fluxograma interativo da integralização curricular.
-            </div>
             <p>
-              Consulte a estrutura curricular vigente no <a class="folheto-link" href="#">Sistema Integrado de Gestão de Atividades Acadêmicas (SIGAA)</a> ou baixe o <a class="folheto-link" href="#">Fluxograma Curricular em PDF</a>.
+              Espaço destinado apenas para exemplificação. Este campo não faz parte do template e segue como já está implementado nas páginas.
             </p>
-            <table class="curriculo-table">
-              <thead>
-                <tr>
-                  <th>Semestre</th>
-                  <th>Componente Curricular (Exemplo)</th>
-                  <th>Carga Horária</th>
-                  <th>Natureza</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>1º Semestre</td>
-                  <td>Fundamentos da Arquivologia</td>
-                  <td>64h</td>
-                  <td>Obrigatória</td>
-                </tr>
-                <tr>
-                  <td>1º Semestre</td>
-                  <td>História dos Arquivos e das Instituições</td>
-                  <td>64h</td>
-                  <td>Obrigatória</td>
-                </tr>
-                <tr>
-                  <td>2º Semestre</td>
-                  <td>Gestão de Documentos Correntes e Intermediários</td>
-                  <td>64h</td>
-                  <td>Obrigatória</td>
-                </tr>
-                <tr>
-                  <td>3º Semestre</td>
-                  <td>Preservação e Conservação de Acervos Documentais</td>
-                  <td>64h</td>
-                  <td>Obrigatória</td>
-                </tr>
-              </tbody>
-            </table>
           </section>
 
           <!-- ABA 3: PROFESSORES (Modelo editável para as secretarias) -->
           <section class="tab-panel" id="panel-professores" role="tabpanel" aria-labelledby="tab-professores">
-            <div class="template-callout">
-              <strong>Modelo para Secretaria:</strong> Liste os docentes vinculados ao curso com titulação, área de atuação e link para o Currículo Lattes.
-            </div>
-            <div class="prof-grid">
-              <div class="prof-card">
-                <strong>Prof. Jefferson Higino da Silva</strong>
-                <span>Coordenador do Curso · <a href="#">Currículo Lattes</a></span>
-              </div>
-              <div class="prof-card">
-                <strong>Prof(a). Docente Exemplo 02</strong>
-                <span>Área: Gestão Documental · <a href="#">Currículo Lattes</a></span>
-              </div>
-              <div class="prof-card">
-                <strong>Prof(a). Docente Exemplo 03</strong>
-                <span>Área: Preservação Digital · <a href="#">Currículo Lattes</a></span>
-              </div>
-              <div class="prof-card">
-                <strong>Prof(a). Docente Exemplo 04</strong>
-                <span>Área: Paleografia e Diplomática · <a href="#">Currículo Lattes</a></span>
-              </div>
-            </div>
+            <p>
+              Espaço destinado apenas para exemplificação. Este campo não faz parte do template e segue como já está implementado nas páginas.
+            </p>
           </section>
         </div>
 
@@ -1179,7 +1160,7 @@
 
         <!-- Bloco 1: Documentos e Órgãos Colegiados do Curso -->
         <ul class="side-menu">
-          <li><a href="../atendimento_aos_discentes.html">Atendimento aos Discentes - Secretaria</a></li>
+          <li><a href="atendimento_aos_discentes.html">Atendimento aos Discentes - Secretaria</a></li>
           <li><a href="#">Atos Autorizativos</a></li>
           <li><a href="#">Avaliações do MEC</a></li>
           <li><a href="#">Biblioteca</a></li>
@@ -1300,6 +1281,41 @@
           inp.value = "";
         }
       });
+    })();
+  </script>
+
+  <!-- Botão Flutuante do Chatbot UFCA -->
+  <button class="chat-widget-launcher" id="btnWidgetLauncher" type="button" title="Abrir Assistente Virtual">
+    <img
+      src="images/icone_sms_chatbot_ufca_beta.png"
+      alt="Chat"
+      onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%233B6E75%22><path d=%22M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z%22/><circle cx=%228%22 cy=%2210%22 r=%221.5%22/><circle cx=%2212%22 cy=%2210%22 r=%221.5%22/><circle cx=%2216%22 cy=%2210%22 r=%221.5%22/></svg>';"
+    />
+    <span>Tirar dúvidas</span>
+  </button>
+
+  <script>
+    (function () {
+      var URL_STREAMLIT = "https://chatbot-ufca.streamlit.app/";
+      var btn = document.getElementById("btnWidgetLauncher");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var largura = 440;
+          var altura = 660;
+          var esquerda = Math.max(0, window.screen.width - largura - 30);
+          var topo = Math.max(0, window.screen.height - altura - 90);
+
+          var popup = window.open(
+            URL_STREAMLIT,
+            "ChatbotUFCA",
+            "width=" + largura + ",height=" + altura + ",left=" + esquerda + ",top=" + topo + ",resizable=yes,scrollbars=yes"
+          );
+
+          if (!popup || popup.closed || typeof popup.closed === "undefined") {
+            window.open(URL_STREAMLIT, "_blank");
+          }
+        });
+      }
     })();
   </script>
 </body>
