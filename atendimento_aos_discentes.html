@@ -785,6 +785,44 @@
       .footer-grid { grid-template-columns: 1fr; }
       .page-title { font-size: 1.65rem; }
     }
+
+    /* ==========================================================================
+       BOTÃO FLUTUANTE DO CHATBOT UFCA (WIDGET LAUNCHER)
+       ========================================================================== */
+    .chat-widget-launcher {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: #3B6E75;
+      color: #FFFFFF;
+      border: 2px solid #3A332D;
+      border-radius: 50px;
+      padding: 10px 20px 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .chat-widget-launcher:hover {
+      background-color: #2E585E;
+      transform: translateY(-2px);
+    }
+
+    .chat-widget-launcher img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      padding: 2px;
+      object-fit: contain;
+    }
   </style>
 </head>
 <body>
@@ -1148,8 +1186,7 @@
 
             <!-- ABA 2: FALAR COM A SECRETARIA -->
             <section class="tab-panel" id="p2" role="tabpanel" aria-labelledby="t2">
-              <p>O projeto reúne fluxogramas no formato de Procedimento Operacional Padrão (POP) que orientam os estudantes nas principais solicitações acadêmicas, como matrícula, matrícula em estágio, trancamento e processo de TCC. Cada fluxograma detalha o que fazer, onde e em qual sistema solicitar, quais documentos apresentar, quais setores analisam o pedido, quais são os prazos e para onde o processo é encaminhado em cada etapa do trâmite.</p>
-              <p>O objetivo é reduzir dúvidas e idas desnecessárias aos setores, padronizar a informação, dar mais transparência ao andamento dos processos e facilitar o trabalho de quem atende, com um material visual, de fácil acesso e simples de atualizar.</p>
+              <p>Esta cessão ainda está em desenvolvimento. Nela, será possível solicitar processos acadêmicos à secretaria do seu curso via tiket mediante loguin dentro deste mesmo portal.</p>
             </section>
           </div>
 
@@ -1310,6 +1347,41 @@
           if (inp.value.trim() !== "") {
             document.getElementById("thanks").style.display = "block";
             inp.value = "";
+          }
+        });
+      }
+    })();
+  </script>
+
+  <!-- Botão Flutuante do Chatbot UFCA -->
+  <button class="chat-widget-launcher" id="btnWidgetLauncher" type="button" title="Abrir Assistente Virtual">
+    <img
+      src="images/icone_sms_chatbot_ufca_beta.png"
+      alt="Chat"
+      onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%233B6E75%22><path d=%22M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z%22/><circle cx=%228%22 cy=%2210%22 r=%221.5%22/><circle cx=%2212%22 cy=%2210%22 r=%221.5%22/><circle cx=%2216%22 cy=%2210%22 r=%221.5%22/></svg>';"
+    />
+    <span>Tirar dúvidas</span>
+  </button>
+
+  <script>
+    (function () {
+      var URL_STREAMLIT = "https://chatbot-ufca.streamlit.app/";
+      var btn = document.getElementById("btnWidgetLauncher");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var largura = 440;
+          var altura = 660;
+          var esquerda = Math.max(0, window.screen.width - largura - 30);
+          var topo = Math.max(0, window.screen.height - altura - 90);
+
+          var popup = window.open(
+            URL_STREAMLIT,
+            "ChatbotUFCA",
+            "width=" + largura + ",height=" + altura + ",left=" + esquerda + ",top=" + topo + ",resizable=yes,scrollbars=yes"
+          );
+
+          if (!popup || popup.closed || typeof popup.closed === "undefined") {
+            window.open(URL_STREAMLIT, "_blank");
           }
         });
       }
