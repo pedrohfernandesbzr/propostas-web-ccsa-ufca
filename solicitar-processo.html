@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitação de Processo Acadêmico - CCSA/UFCA</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --page-bg: #eef2f8;
+      --surface: #f5f7fb;
+      --border: #b8c7dc;
+      --border-light: #d6e0ee;
+      --text: #222222;
+      --muted: #555555;
+      /* Cores clássicas do SIGAA */
+      --sigaa-navy: #3b4c77;
+      --sigaa-navy-dark: #2c3a5e;
+      --sigaa-subbar: #c9d6ed;
+      --sigaa-sidebar: #dbe4f4;
+      --sigaa-header-bg: #dfe7f5;
+      --sigaa-link: #003399;
+      /* Cor personalizada mantida do seu arquivo */
+      --ufca-amber: #E79A00;
+      --ufca-amber-dark: #c78400;
+      --success-border: #86b98b;
+      --success-text: #1f5f25;
+      --danger: #a91e1e;
+      --font: Verdana, Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--page-bg);
+      font-size: 12px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* =========================================
+       SESSÃO 1: TELA DE LOGIN (CARD FLUTUANTE)
+       ========================================= */
+    .login-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+      padding: 24px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 36px 32px 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+
+    .login-logo {
+      max-width: 100px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 8px;
+      display: block;
+    }
+
+    .login-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .login-card .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .login-card input[type="text"],
+    .login-card input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: #1e293b;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .login-card input:focus {
+      outline: none;
+      border-color: var(--ufca-amber);
+      box-shadow: 0 0 0 3px rgba(231, 154, 0, 0.18);
+    }
+
+    .btn-login {
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px;
+      background: var(--ufca-amber);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn-login:hover {
+      background: var(--ufca-amber-dark);
+    }
+
+    .btn-login:active {
+      transform: translateY(1px);
+    }
+
+    .forgot-link {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: #0056b3;
+      text-decoration: none;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================
+       SESSÃO 2: LAYOUT ESTILO SIGAA
+       ========================================= */
+    .app-section {
+      display: none;
+      padding: 0 0 24px;
+      min-height: 100vh;
+    }
+
+    .sigaa-wrapper {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Barra superior azul-marinho */
+    .sigaa-topbar {
+      background: var(--sigaa-navy);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      font-size: 11px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sigaa-brand {
+      font-weight: bold;
+      letter-spacing: 0.2px;
+    }
+
+    .sigaa-brand span {
+      font-weight: normal;
+      opacity: 0.92;
+    }
+
+    .sigaa-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sigaa-logout {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .sigaa-logout:hover {
+      color: #ffdf8c;
+    }
+
+    /* Subcabeçalho azul-claro */
+    .sigaa-subbar {
+      background: var(--sigaa-subbar);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: #1d2b4f;
+    }
+
+    .sigaa-subbar-user strong {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      color: #111827;
+    }
+
+    .sigaa-subbar-unit {
+      font-size: 10.5px;
+      color: #334155;
+      text-transform: uppercase;
+    }
+
+    .sigaa-subbar-meta {
+      text-align: right;
+      font-size: 11px;
+    }
+
+    .sigaa-subbar-meta strong {
+      color: #111827;
+    }
+
+    /* Grade principal (conteúdo + barra lateral do perfil) */
+    .sigaa-body {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      min-height: 460px;
+    }
+
+    @media (max-width: 760px) {
+      .sigaa-body {
+        grid-template-columns: 1fr;
+      }
+      .sigaa-sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    /* Área principal */
+    .sigaa-main {
+      padding: 14px 16px 20px;
+      background: #ffffff;
+    }
+
+    /* Navegação de etapas discreta no estilo SIGAA */
+    .stepper {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .step-item.active {
+      color: var(--sigaa-navy);
+      font-weight: bold;
+    }
+
+    .step-item.done {
+      color: var(--success-text);
+      font-weight: bold;
+    }
+
+    .step-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .step-item.active .step-badge {
+      background: var(--sigaa-navy);
+      color: #ffffff;
+      border-color: var(--sigaa-navy);
+    }
+
+    .step-item.done .step-badge {
+      background: var(--success-text);
+      color: #ffffff;
+      border-color: var(--success-text);
+    }
+
+    .step-sep {
+      color: var(--border);
+    }
+
+    /* Caixa de seção estilo SIGAA */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .sigaa-box {
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .sigaa-box-header {
+      background: var(--sigaa-header-bg);
+      color: var(--sigaa-navy-dark);
+      font-weight: bold;
+      font-size: 11.5px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .sigaa-box-content {
+      padding: 12px;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 3px;
+      color: #1f2937;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #9db0c8;
+      border-radius: 2px;
+      font-size: 11.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--sigaa-navy);
+      background: #fdfefe;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Upload de documentos */
+    .upload-box {
+      border: 1px dashed #8fa5c2;
+      border-radius: 2px;
+      padding: 12px;
+      text-align: center;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .upload-box:hover {
+      background: #edf2fa;
+      border-color: var(--sigaa-navy);
+    }
+
+    .upload-box p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .upload-box strong {
+      color: var(--sigaa-link);
+      text-decoration: underline;
+    }
+
+    .file-list {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #edf2fa;
+      border: 1px solid var(--border-light);
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .file-remove {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .btn {
+      padding: 6px 14px;
+      border-radius: 2px;
+      font-size: 11.5px;
+      font-weight: bold;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid #8fa5c2;
+    }
+
+    .btn-primary {
+      background: var(--sigaa-navy);
+      border-color: var(--sigaa-navy-dark);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--sigaa-navy-dark);
+    }
+
+    .btn-secondary {
+      background: #f0f3f8;
+      color: #1f2937;
+    }
+
+    .btn-secondary:hover {
+      background: #e1e8f2;
+    }
+
+    /* Confirmação / Protocolo */
+    .success-box {
+      padding: 1px;
+    }
+
+    .success-box h2 {
+      font-size: 13px;
+      color: var(--success-text);
+      margin-bottom: 4px;
+    }
+
+    .ticket-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: bold;
+      color: var(--sigaa-navy-dark);
+      background: #ffffff;
+      padding: 4px 8px;
+      border: 1px solid var(--success-border);
+      display: inline-block;
+      margin: 6px 0 10px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .summary-table th {
+      width: 130px;
+      background: var(--surface);
+      color: #334155;
+      font-weight: bold;
+    }
+
+    /* Barra lateral direita no estilo SIGAA */
+    .sigaa-sidebar {
+      background: var(--sigaa-sidebar);
+      border-left: 1px solid var(--border);
+      padding: 12px;
+      font-size: 11px;
+      color: #1e293b;
+    }
+
+    .sidebar-photo-wrap {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .user-avatar {
+      width: 110px;
+      height: 130px;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #9db0c8;
+      background: #ffffff;
+    }
+
+    .sidebar-name {
+      font-weight: bold;
+      font-size: 11.5px;
+      text-align: center;
+      color: #111827;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .sidebar-links {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .sidebar-links button,
+    .sidebar-links a {
+      background: none;
+      border: none;
+      color: var(--sigaa-link);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: bold;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .sidebar-links button:hover,
+    .sidebar-links a:hover {
+      color: var(--sigaa-navy-dark);
+    }
+
+    .inst-title {
+      font-weight: bold;
+      font-size: 11px;
+      text-align: center;
+      color: #1f2937;
+      border-bottom: 1px solid #9db0c8;
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+    }
+
+    .inst-table {
+      width: 100%;
+      font-size: 10.5px;
+      border-collapse: collapse;
+    }
+
+    .inst-table td {
+      padding: 2px 0;
+      vertical-align: top;
+    }
+
+    .inst-label {
+      color: #475569;
+      padding-right: 6px;
+      white-space: nowrap;
+    }
+
+    .inst-val {
+      color: #111827;
+      font-weight: bold;
+    }
+
+    .sigaa-footer {
+      background: var(--sigaa-navy);
+      color: #ffffff;
+      text-align: center;
+      font-size: 10px;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SESSÃO À PARTE: TELA DE LOGIN (SIGAA / UFCA) -->
+  <section class="login-section" id="login-view">
+    <div class="login-card">
+      <img
+        src="images/logo_nome.png"
+        alt="Universidade Federal do Cariri"
+        class="login-logo"
+      />
+      <h1 class="login-title">SIGAA - Discente</h1>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <input type="text" id="login-user" placeholder="Matrícula ou usuário SIGAA" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="login-pass" placeholder="Senha" required />
+        </div>
+        <button type="submit" class="btn-login">Entrar</button>
+      </form>
+
+      <a href="#" class="forgot-link" onclick="alert('Simulação: a recuperação de senha é feita diretamente no portal oficial do SIGAA.'); return false;">
+        Esqueceu sua senha? Clique Aqui
+      </a>
+    </div>
+  </section>
+
+  <!-- SESSÃO PRINCIPAL: VISUAL ESTILO SIGAA -->
+  <main class="app-section" id="app-view">
+    <div class="sigaa-wrapper">
+      <!-- Barra Superior Azul-Marinho -->
+      <div class="sigaa-topbar">
+        <div class="sigaa-brand">
+          UFCA - SIGAA - <span>Sistema Integrado de Gestão de Atividades Acadêmicas</span>
+        </div>
+        <div class="sigaa-topbar-right">
+          <button type="button" class="sigaa-logout" onclick="logout()">Sair</button>
+        </div>
+      </div>
+
+      <!-- Subcabeçalho Azul-Claro -->
+      <div class="sigaa-subbar">
+        <div class="sigaa-subbar-user">
+          <strong id="subbar-user"></strong>
+          <span class="sigaa-subbar-unit">Centro de Ciências Sociais Aplicadas (CCSA)</span>
+        </div>
+        <div class="sigaa-subbar-meta">
+          Semestre atual: <strong>2026.2</strong>
+        </div>
+      </div>
+
+      <!-- Corpo em 2 colunas -->
+      <div class="sigaa-body">
+        <!-- Coluna Esquerda: Formulário / Protocolo -->
+        <div class="sigaa-main">
+          <div class="stepper">
+            <div class="step-item active" id="ind-1">
+              <span class="step-badge">1</span> Processo e Anexos
+            </div>
+            <span class="step-sep">›</span>
+            <div class="step-item" id="ind-2">
+              <span class="step-badge">2</span> Protocolo
+            </div>
+          </div>
+
+          <!-- ETAPA 1 DA SOLICITAÇÃO: FORMULÁRIO -->
+          <section class="panel active" id="step-1">
+            <div class="sigaa-box">
+              <div class="sigaa-box-header">Dados da Solicitação de Processo</div>
+              <div class="sigaa-box-content">
+                <p class="subtitle">Selecione o curso, o processo desejado, preencha os dados e anexe a documentação necessária.</p>
+
+                <form id="ticket-form" onsubmit="handleSubmitTicket(event)">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="curso">Curso</label>
+                      <select id="curso" required onchange="updateSidebarCourse()">
+                        <option value="administracao.ccsa@ufca.edu.br">Administração</option>
+                        <option value="admpublica.ccsa@ufca.edu.br">Administração Pública</option>
+                        <option value="arquivologia.ccsa@ufca.edu.br">Arquivologia</option>
+                        <option value="biblioteconomia.ccsa@ufca.edu.br">Biblioteconomia</option>
+                        <option value="cienciascontabeis.ccsa@ufca.edu.br">Ciências Contábeis</option>
+                        <option value="museologia.ccsa@ufca.edu.br">Museologia</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="processo">Processo acadêmico</label>
+                      <select id="processo" required>
+                        <option value="">Selecione um processo...</option>
+                        <option value="Aproveitamento de Estudos">Aproveitamento de Estudos</option>
+                        <option value="Atividades Complementares">Atividades Complementares</option>
+                        <option value="Cancelamento de Programa (Desistência Definitiva do Curso)">Cancelamento de Programa (Desistência Definitiva do Curso)</option>
+                        <option value="Colação de Grau">Colação de Grau</option>
+                        <option value="Depósito de Trabalho de Conclusão de Curso - TCC">Depósito de Trabalho de Conclusão de Curso - TCC</option>
+                        <option value="E-mail Institucional e Acesso ao Wi-Fi">E-mail Institucional e Acesso ao Wi-Fi</option>
+                        <option value="Estágio Curricular Supervisionado">Estágio Curricular Supervisionado</option>
+                        <option value="Flexibilização de Pré-Requisito (Quebra de Pré-Requisito)">Flexibilização de Pré-Requisito (Quebra de Pré-Requisito)</option>
+                        <option value="Matrículas">Matrículas</option>
+                        <option value="Regime de Exercícios Domiciliares (Regime Especial)">Regime de Exercícios Domiciliares (Regime Especial)</option>
+                        <option value="Segunda Chamada">Segunda Chamada</option>
+                        <option value="Trabalho de Conclusão de Curso (Matrícula)">Trabalho de Conclusão de Curso (Matrícula)</option>
+                        <option value="Trancamento de Disciplina (Parcial)">Trancamento de Disciplina (Parcial)</option>
+                        <option value="Trancamento Total (Suspensão de Programa)">Trancamento Total (Suspensão de Programa)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="assunto">Assunto</label>
+                    <input type="text" id="assunto" placeholder="Título do e-mail da solicitação" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="descricao">Informações complementares / justificativa</label>
+                    <textarea id="descricao" placeholder="Descreva sua solicitação, código da turma/disciplina, período letivo ou qualquer informação relevante..." required></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Documentos e formulários anexos (PDF, JPG ou PNG)</label>
+                    <div class="upload-box" onclick="document.getElementById('file-input').click()">
+                      <p><strong>Clique para anexar</strong> os formulários preenchidos e documentos comprobatórios</p>
+                      <input type="file" id="file-input" multiple style="display:none" onchange="handleFiles(this.files)" />
+                    </div>
+                    <div class="file-list" id="file-list"></div>
+                  </div>
+
+                  <div class="actions">
+                    <button type="submit" class="btn btn-primary">Confirmar criação do ticket</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- ETAPA 2 DA SOLICITAÇÃO: CONFIRMAÇÃO -->
+          <section class="panel" id="step-2">
+            <div class="sigaa-box">
+              <div class="sigaa-box-header">Protocolo de Solicitação</div>
+              <div class="sigaa-box-content">
+                <div class="success-box">
+                  <h2>Ticket registrado com sucesso!</h2>
+                  <p>Sua solicitação foi protocolada e encaminhada para o e-mail da coordenação responsável.</p>
+                  <div class="ticket-id" id="ticket-protocol"></div>
+                  <table class="summary-table" id="ticket-summary"></table>
+                </div>
+
+                <div class="actions">
+                  <button type="button" class="btn btn-secondary" onclick="resetFlow()">Abrir nova solicitação</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Coluna Direita: Perfil do Aluno estilo SIGAA -->
+        <aside class="sigaa-sidebar">
+          <div class="sidebar-photo-wrap">
+            <img
+              src="images/aluno_perfil.jpg"
+              alt="Foto de perfil do aluno"
+              class="user-avatar"
+            />
+          </div>
+          <div class="sidebar-name" id="display-user"></div>
+
+          <div class="sidebar-links">
+            <button type="button" onclick="logout()">Sair</button>
+          </div>
+
+          <div class="inst-title">Dados Institucionais</div>
+          <table class="inst-table">
+            <tr>
+              <td class="inst-label">Matrícula:</td>
+              <td class="inst-val" id="sidebar-matricula">—</td>
+            </tr>
+            <tr>
+              <td class="inst-label">Curso:</td>
+              <td class="inst-val" id="sidebar-curso">Administração</td>
+            </tr>
+            <tr>
+              <td class="inst-label">Nível:</td>
+              <td class="inst-val">GRADUAÇÃO</td>
+            </tr>
+            <tr>
+              <td class="inst-label">Status:</td>
+              <td class="inst-val">ATIVO</td>
+            </tr>
+          </table>
+        </aside>
+      </div>
+
+      <footer class="sigaa-footer">
+        SIGAA | Universidade Federal do Cariri - Centro de Ciências Sociais Aplicadas
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    let attachedFiles = [];
+    let loggedUser = '';
+
+    function goToStep(step) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`step-${step}`).classList.add('active');
+
+      for (let i = 1; i <= 2; i++) {
+        const ind = document.getElementById(`ind-${i}`);
+        ind.classList.remove('active', 'done');
+        if (i < step) ind.classList.add('done');
+        if (i === step) ind.classList.add('active');
+      }
+    }
+
+    function updateSidebarCourse() {
+      const cursoSelect = document.getElementById('curso');
+      const cursoNome = cursoSelect.options[cursoSelect.selectedIndex].text;
+      document.getElementById('sidebar-curso').textContent = cursoNome;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      loggedUser = document.getElementById('login-user').value.trim();
+      document.getElementById('display-user').textContent = loggedUser;
+      document.getElementById('subbar-user').textContent = loggedUser;
+      document.getElementById('sidebar-matricula').textContent = loggedUser;
+      updateSidebarCourse();
+
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('app-view').style.display = 'block';
+      goToStep(1);
+    }
+
+    function logout() {
+      document.getElementById('app-view').style.display = 'none';
+      document.getElementById('login-view').style.display = 'flex';
+      document.getElementById('login-form').reset();
+    }
+
+    function handleFiles(files) {
+      for (const file of files) {
+        attachedFiles.push(file);
+      }
+      renderFileList();
+    }
+
+    function removeFile(index) {
+      attachedFiles.splice(index, 1);
+      renderFileList();
+    }
+
+    function renderFileList() {
+      const list = document.getElementById('file-list');
+      list.innerHTML = attachedFiles.map((f, idx) => `
+        <div class="file-item">
+          <span>${f.name} (${(f.size / 1024).toFixed(1)} KB)</span>
+          <button type="button" class="file-remove" onclick="removeFile(${idx})">Remover</button>
+        </div>
+      `).join('');
+    }
+
+    function handleSubmitTicket(e) {
+      e.preventDefault();
+      const cursoSelect = document.getElementById('curso');
+      const cursoNome = cursoSelect.options[cursoSelect.selectedIndex].text;
+      const cursoEmail = cursoSelect.value;
+      const processo = document.getElementById('processo').value;
+      const assunto = document.getElementById('assunto').value.trim();
+      const descricao = document.getElementById('descricao').value.trim();
+
+      const protocolo = `CCSA-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
+      document.getElementById('ticket-protocol').textContent = `Protocolo: ${protocolo}`;
+
+      const anexosTexto = attachedFiles.length
+        ? attachedFiles.map(f => f.name).join(', ')
+        : 'Nenhum anexo enviado';
+
+      document.getElementById('ticket-summary').innerHTML = `
+        <tr><th>Solicitante</th><td>${loggedUser}</td></tr>
+        <tr><th>Curso</th><td>${cursoNome}</td></tr>
+        <tr><th>Destino (e-mail)</th><td>${cursoEmail}</td></tr>
+        <tr><th>Processo</th><td>${processo}</td></tr>
+        <tr><th>Assunto</th><td>${assunto}</td></tr>
+        <tr><th>Anexos</th><td>${anexosTexto}</td></tr>
+        <tr><th>Resumo</th><td>${descricao}</td></tr>
+      `;
+
+      goToStep(2);
+    }
+
+    function resetFlow() {
+      document.getElementById('ticket-form').reset();
+      attachedFiles = [];
+      renderFileList();
+      updateSidebarCourse();
+      goToStep(1);
+    }
+  </script>
+</body>
+</html>
