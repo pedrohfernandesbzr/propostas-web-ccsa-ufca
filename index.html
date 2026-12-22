@@ -172,6 +172,7 @@
             border-bottom: 2px solid #3B6E75;
             padding-bottom: 10px;
             margin-bottom: 16px;
+
         }
 
         .section-card p {
@@ -181,10 +182,89 @@
             margin-bottom: 14px;
         }
 
+        /* Lista simples de links (Cursos) */
+        .simple-links-list {
+            list-style: disc;
+            padding-left: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .simple-links-list li {
+            font-size: 14.5px;
+            color: #2B2B2B;
+        }
+
+        .simple-links-list a {
+            color: #3B6E75;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .simple-links-list a:hover {
+            text-decoration: underline;
+            color: #244C52;
+        }
+
+        .inline-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: #7A5A00;
+            background-color: #FFF3CD;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-left: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .inline-tag.ready {
+            color: #244C52;
+            background-color: #D7ECEF;
+        }
+
+        /* Link simples sem quadro de fundo (Seção 2) */
+        .plain-action-link {
+            display: inline-block;
+            color: #3B6E75;
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: underline;
+            margin-bottom: 16px;
+        }
+
+        .plain-action-link:hover {
+            color: #244C52;
+        }
+
+        /* Lista com tópicos sem links (Fluxogramas) */
+        .topics-list {
+            list-style: disc;
+            padding-left: 22px;
+            column-count: 2;
+            column-gap: 32px;
+            margin-top: 6px;
+        }
+
+        .topics-list li {
+            font-size: 14px;
+            color: #2B2B2B;
+            margin-bottom: 8px;
+            break-inside: avoid;
+        }
+
+        @media (max-width: 640px) {
+            .topics-list {
+                column-count: 1;
+            }
+        }
+
         /* Grid de Cards */
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
             margin-top: 16px;
         }
@@ -203,33 +283,6 @@
         .action-card:hover {
             border-color: #3B6E75;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        .action-card.featured {
-            background-color: #EEF5F6;
-            border-color: #3B6E75;
-        }
-
-        .card-badge {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            padding: 3px 8px;
-            border-radius: 4px;
-            margin-bottom: 8px;
-            width: fit-content;
-        }
-
-        .badge-ready {
-            background-color: #D7ECEF;
-            color: #244C52;
-        }
-
-        .badge-wip {
-            background-color: #FFF3CD;
-            color: #7A5A00;
         }
 
         .action-card h3 {
@@ -276,43 +329,9 @@
             background-color: #EEF5F6;
         }
 
-        /* Lista de Fluxogramas */
-        .flowcharts-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 10px;
-            margin-top: 14px;
-        }
-
-        .flowchart-link {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background-color: #F8F9FA;
-            border: 1px solid #E2E6EA;
-            border-radius: 8px;
-            padding: 11px 14px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #2B2B2B;
-            text-decoration: none;
-            transition: all 0.18s ease;
-        }
-
-        .flowchart-link:hover {
-            border-color: #3B6E75;
-            background-color: #EEF5F6;
-            color: #244C52;
-        }
-
-        .flowchart-link span.arrow {
-            color: #3B6E75;
-            font-weight: 700;
-        }
-
         /* Iframe Preview */
         .iframe-wrapper {
-            margin-top: 16px;
+            margin-top: 10px;
             border: 1px solid #DCE0E4;
             border-radius: 10px;
             overflow: hidden;
@@ -346,18 +365,6 @@
             width: 100%;
             height: 620px;
             border: none;
-        }
-
-        /* Banner informativo */
-        .info-banner {
-            background-color: #FFF7C2;
-            border-left: 4px solid #D4A017;
-            border-radius: 8px;
-            padding: 14px 18px;
-            font-size: 13px;
-            line-height: 1.5;
-            color: #2C2A1E;
-            margin-top: 14px;
         }
 
         /* Rodapé */
@@ -456,14 +463,13 @@
             <div class="hero-content">
                 <h1>Propostas Web para os Cursos do CCSA</h1>
                 <p>
-                    Este projeto é um pacote de propostas de implementação institucional, desenvolvido no âmbito do Programa de Aprendizagem Prática (PAP), para acessibilizar e facilitar o atendimento aos discente nas secretarias dos cursos de graduação do Centro de Ciências Sociais Aplicadas (CCSA) da Universidade FEderal do Cariri (UFCA). As propostas são:
+                    Este projeto é um pacote de propostas de implementação institucional, desenvolvido no âmbito do Programa de Aprendizagem Prática (PAP), para acessibilizar e facilitar o atendimento aos discentes nas secretarias dos cursos de graduação do Centro de Ciências Sociais Aplicadas (CCSA) da Universidade Federal do Cariri (UFCA). As propostas são:
                 </p>
                 <div class="hero-actions">
-                    <a class="btn-primary" href="estrutura_pagina_cursos.html">Subpáginas Padrão para os Cursos<a/>
-                    <a class="btn-secondary" href="atendimento_aos_discentes.html">Área de Atendimento aos Discentes<a/>
-                    <a class="btn-secondary" href="https://pedrohfernandesbzr.github.io/chatbot_ufca">Widget Chatbot UFCA<a/>
+                    <a class="btn-primary" href="estrutura_pagina_cursos.html">Subpáginas Padrão para os Cursos</a>
+                    <a class="btn-secondary" href="atendimento_aos_discentes.html">Área de Atendimento aos Discentes</a>
+                    <a class="btn-secondary" href="https://pedrohfernandesbzr.github.io/chatbot_ufca/">Widget Chatbot UFCA</a>
                 </div>
-                
             </div>
         </section>
 
@@ -475,70 +481,36 @@
                 com identidade institucional, abas interativas e integração com o assistente virtual.
             </p>
 
-            <div class="cards-grid">
-                <div class="action-card featured">
-                    <div>
-                        <span class="card-badge badge-ready">Modelo Base</span>
-                        <h3>Estrutura Padrão das Páginas dos Cursos</h3>
-                        <p>Estrutura completa de exemplo com abas de currículo, docentes, contatos e widget do chatbot.</p>
-                    </div>
-                    <a href="estrutura_pagina_cursos.html" target="_blank">Abrir Exemplo</a>
-                </div>
-
-                <div class="action-card">
-                    <div>
-                        <span class="card-badge badge-wip">Em Construção</span>
-                        <h3>Administração</h3>
-                        <p>Página dedicada ao curso de Bacharelado em Administração do CCSA/UFCA.</p>
-                    </div>
-                    <a class="btn-outline" href="cursos_pages/administracao.html" target="_blank">Abrir Página</a>
-                </div>
-
-                <div class="action-card">
-                    <div>
-                        <span class="card-badge badge-wip">Em Construção</span>
-                        <h3>Administração Pública e Gestão Social</h3>
-                        <p>Página dedicada ao curso de Bacharelado em Administração Pública e Gestão Social.</p>
-                    </div>
-                    <a class="btn-outline" href="cursos_pages/administracao_publica.html" target="_blank">Abrir Página</a>
-                </div>
-
-                <div class="action-card">
-                    <div>
-                        <span class="card-badge badge-wip">Em Construção</span>
-                        <h3>Arquivologia</h3>
-                        <p>Página dedicada ao curso de Bacharelado em Arquivologia do CCSA/UFCA.</p>
-                    </div>
-                    <a class="btn-outline" href="cursos_pages/arquivologia.html" target="_blank">Abrir Página</a>
-                </div>
-
-                <div class="action-card">
-                    <div>
-                        <span class="card-badge badge-wip">Em Construção</span>
-                        <h3>Biblioteconomia</h3>
-                        <p>Página dedicada ao curso de Bacharelado em Biblioteconomia do CCSA/UFCA.</p>
-                    </div>
-                    <a class="btn-outline" href="cursos_pages/biblioteconomia.html" target="_blank">Abrir Página</a>
-                </div>
-
-                <div class="action-card">
-                    <div>
-                        <span class="card-badge badge-wip">Em Construção</span>
-                        <h3>Ciências Contábeis</h3>
-                        <p>Página dedicada ao curso de Bacharelado em Ciências Contábeis do CCSA/UFCA.</p>
-                    </div>
-                    <a class="btn-outline" href="cursos_pages/ciencias_contabeis.html" target="_blank">Abrir Página</a>
-                </div>
-
-                <div class="action-card">
-                    <div>
-                        <span class="card-badge badge-wip">Em Construção</span>
-                        <h3>Museologia</h3>
-                        <p>Página dedicada ao curso de Bacharelado em Museologia do CCSA/UFCA.</p>
-                    </div>
-                    <a class="btn-outline" href="cursos_pages/museologia.html" target="_blank">Abrir Página</a>
-                </div>
-            </div>
+            <ul class="simple-links-list">
+                <li>
+                    <a href="estrutura_pagina_cursos.html" target="_blank">Estrutura Padrão das Páginas dos Cursos</a>
+                    <span class="inline-tag ready">Modelo Base</span>
+                </li>
+                <li>
+                    <a href="cursos_pages/administracao.html" target="_blank">Administração</a>
+                    
+                </li>
+                <li>
+                    <a href="cursos_pages/administracao_publica.html" target="_blank">Administração Pública e Gestão Social</a>
+                    
+                </li>
+                <li>
+                    <a href="cursos_pages/arquivologia.html" target="_blank">Arquivologia</a>
+                    
+                </li>
+                <li>
+                    <a href="cursos_pages/biblioteconomia.html" target="_blank">Biblioteconomia</a>
+                    
+                </li>
+                <li>
+                    <a href="cursos_pages/ciencias_contabeis.html" target="_blank">Ciências Contábeis</a>
+                    
+                </li>
+                <li>
+                    <a href="cursos_pages/museologia.html" target="_blank">Museologia</a>
+                    
+                </li>
+            </ul>
         </section>
 
         <!-- Seção 2: Página de Atendimento ao Estudante -->
@@ -549,64 +521,35 @@
                 solicitados pelos estudantes nas secretarias de curso do CCSA.
             </p>
 
-            <div class="hero-actions" style="margin-bottom: 16px;">
-                <a class="btn-primary" href="atendimento_aos_discentes.html" target="_blank">
-                    Abrir Página Completa de Atendimento
-                </a>
-            </div>
+            <a class="plain-action-link" href="atendimento_aos_discentes.html" target="_blank">
+                Abrir Página Completa de Atendimento
+            </a>
 
-            <div class="flowcharts-grid">
-                <a class="flowchart-link" href="fluxograma-pages/aproveitamento-de-estudos.html" target="_blank">
-                    <span>Aproveitamento de Estudos</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/atividades-complementares.html" target="_blank">
-                    <span>Atividades Complementares</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/cancelamento-de-programa.html" target="_blank">
-                    <span>Cancelamento de Programa</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/colacao-de-grau.html" target="_blank">
-                    <span>Colação de Grau</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/deposito-de-tcc.html" target="_blank">
-                    <span>Depósito de TCC</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/email-institucional-wifi.html" target="_blank">
-                    <span>E-mail Institucional e Wi-Fi</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/estagio-curricular-supervisionado.html" target="_blank">
-                    <span>Estágio Curricular Supervisionado</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/quebra-de-pre-requisito.html" target="_blank">
-                    <span>Flexibilização de Pré-Requisito</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/matriculas.html" target="_blank">
-                    <span>Matrículas</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/matricula-tcc.html" target="_blank">
-                    <span>Matrícula em TCC</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/regime-especial.html" target="_blank">
-                    <span>Regime Especial</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/segunda-chamada.html" target="_blank">
-                    <span>Segunda Chamada</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/trancamento-parcial.html" target="_blank">
-                    <span>Trancamento Parcial</span><span class="arrow">&rarr;</span>
-                </a>
-                <a class="flowchart-link" href="fluxograma-pages/trancamento-total.html" target="_blank">
-                    <span>Trancamento Total</span><span class="arrow">&rarr;</span>
-                </a>
-            </div>
+            <ul class="topics-list">
+                <li>Aproveitamento de Estudos</li>
+                <li>Atividades Complementares</li>
+                <li>Cancelamento de Programa</li>
+                <li>Colação de Grau</li>
+                <li>Depósito de TCC</li>
+                <li>E-mail Institucional e Wi-Fi</li>
+                <li>Estágio Curricular Supervisionado</li>
+                <li>Flexibilização de Pré-Requisito</li>
+                <li>Matrículas</li>
+                <li>Matrícula em TCC</li>
+                <li>Regime Especial</li>
+                <li>Segunda Chamada</li>
+                <li>Trancamento Parcial</li>
+                <li>Trancamento Total</li>
+            </ul>
         </section>
 
         <!-- Seção 3: Portal de Atendimento ao Estudante (via SIGAA) -->
         <section class="section-card" id="portal-sigaa">
             <h2>3. Portal de Atendimento ao Estudante (via SIGAA)</h2>
+            <p>A proposta é que, assim como nas páginas de atendimento ao discente nos protais dos cursos, tenha também uma área dedicada dentro do sigaa com esse fim, possibilitando consultar os processos acadêmicos e fazer solicitações via tiket.</p>
+            <br><h3 style="border-bottom: 2px solid #3B6E75; padding-bottom: 10px; margin-bottom: 20px;">3.1. Fluxograma dos Processos Acadêmicos</h3>
             <p>
-                Proposta de integração direta dos fluxogramas interativos dentro do ambiente institucional do SIGAA,
-                permitindo que o discente consulte etapas, prazos e documentos sem sair do sistema acadêmico.
+                Proposta de integração direta dos fluxogramas interativos dentro do ambiente institucional do SIGAA, permitindo que o discente consulte etapas, prazos e documentos sem sair do sistema acadêmico.
             </p>
             <div class="iframe-wrapper">
                 <div class="iframe-toolbar">
@@ -614,6 +557,17 @@
                     <a href="fluxograma-pages/matriculas.html" target="_blank">Abrir em nova aba &nearr;</a>
                 </div>
                 <iframe src="fluxograma-pages/matriculas.html" title="Pré-visualização de fluxograma em iframe"></iframe>
+            </div>
+            <br>
+            <br>
+            <br>
+
+            <h3 style="border-bottom: 2px solid #3B6E75; padding-bottom: 10px; margin-bottom: 20px;">3.2. Abertura de tikets para processos acadêmicos</h3>
+
+            <p>Área de formulário de envio de solicitações acadêmicas via tiket.</p>
+            <p></p>
+            <div class="iframe-toolbar">
+                <iframe src="solicitar-processo.html" title="Solicitação de processos acadêmicos via ticket" style="width: 100%; height: 540px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;" loading="lazy"></iframe>
             </div>
         </section>
 
@@ -625,6 +579,13 @@
                 projetado para responder dúvidas frequentes sobre normas acadêmicas, matrículas, auxílios e procedimentos dos cursos do CCSA.
             </p>
             <div class="cards-grid">
+                <div class="action-card">
+                    <div>
+                        <h3>Página do Projeto</h3>
+                        <p>Acesse a homepage oficial com a apresentação e os detalhes do Chatbot UFCA.</p>
+                    </div>
+                    <a href="https://pedrohfernandesbzr.github.io/chatbot_ufca/" target="_blank" rel="noopener">Conferir projeto</a>
+                </div>
                 <div class="action-card">
                     <div>
                         <h3>Testar em Janela Rápida</h3>
@@ -690,3 +651,4 @@
     </script>
 </body>
 </html>
+```[cite: 11]
